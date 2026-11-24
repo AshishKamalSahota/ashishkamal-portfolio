@@ -16,3 +16,4 @@ There is no template here: no header, footer or navigation, no section blocks,
 and no page beyond a placeholder home and a 404. `src/components/ui` holds
 unstyled shadcn primitives; every page and every section is composed for this
 site alone.
+Vercel GitHub integration test.
