@@ -1,0 +1,144 @@
+/* The token contract, and the whole of this site's art direction: :root holds
+   the values, @theme inline turns them into utilities. One colour scheme,
+   deliberately — a cutting room with the lights down, and one orange lamp. */
+:root {
+  --background: oklch(0.16 0.014 52);
+  --foreground: oklch(0.975 0.004 80);
+  --card: oklch(0.205 0.016 50);
+  --card-foreground: oklch(0.975 0.004 80);
+  --popover: oklch(0.225 0.016 50);
+  --popover-foreground: oklch(0.975 0.004 80);
+  --primary: oklch(0.845 0.135 62);
+  --primary-foreground: oklch(0.16 0.03 45);
+  --secondary: oklch(0.26 0.018 52);
+  --secondary-foreground: oklch(0.975 0.004 80);
+  --muted: oklch(0.245 0.016 52);
+  --muted-foreground: oklch(0.9 0.01 75);
+  --accent: oklch(0.3 0.03 48);
+  --accent-foreground: oklch(0.98 0.004 80);
+  --destructive: oklch(0.69 0.17 27);
+  --border: oklch(0.34 0.018 52);
+  --input: oklch(0.38 0.018 52);
+  --ring: oklch(0.75 0.15 48);
+
+  /* the glass system: one translucent white, one bright edge, one smoked body */
+  --glass: oklch(0.98 0.01 80 / 0.07);
+  --glass-strong: oklch(0.98 0.01 80 / 0.12);
+  --glass-border: oklch(0.98 0.01 80 / 0.16);
+  --glass-border-bright: oklch(0.98 0.01 80 / 0.45);
+  --glass-ink: oklch(0.92 0.006 75);
+  /* card scrims: the bottom shade that keeps a caption readable over a still,
+     and the top-left specular sweep that makes the frame read as glass */
+  --scrim: linear-gradient(
+    to top,
+    oklch(0.12 0.02 45 / 0.96) 0%,
+    oklch(0.12 0.02 45 / 0.55) 45%,
+    oklch(0.12 0.02 45 / 0.2) 75%,
+    transparent 100%
+  );
+  --specular: linear-gradient(135deg, oklch(1 0 0 / 0.28), transparent 38%);
+  /* the sweep that runs across a primary button on hover */
+  --sheen: linear-gradient(100deg, transparent, oklch(1 0 0 / 0.45), transparent);
+  /* the reflected edge along the bottom of a frame, and the light that catches
+     the rim of the centre card and the glass panels */
+  --mirror: linear-gradient(to top, oklch(1 0 0 / 0.1), transparent);
+  --card-light: linear-gradient(150deg, oklch(1 0 0 / 0.22), transparent 30%),
+    radial-gradient(120% 60% at 50% 108%, color-mix(in oklch, var(--primary) 26%, transparent), transparent 70%);
+  --caught-light: linear-gradient(150deg, oklch(1 0 0 / 0.5), transparent 22%),
+    linear-gradient(330deg, color-mix(in oklch, var(--primary) 45%, transparent), transparent 26%);
+  /* the smoked body under a caption sitting on a photograph: deep enough that
+     small text over any part of a still stays above 4.5:1 */
+  --glass-sheen: oklch(0.145 0.016 50 / 0.85);
+  --glass-border-deep: oklch(0.98 0.01 80 / 0.22);
+  /* the edge light: a rim that is bright at the top-left corner and falls to
+     nothing at the bottom-right, so a panel reads as a lit object rather than
+     a box with a uniform hairline */
+  --glass-rim: linear-gradient(
+    145deg,
+    oklch(0.99 0.01 80 / 0.6) 0%,
+    oklch(0.99 0.01 80 / 0.14) 28%,
+    oklch(0.98 0.01 80 / 0.04) 62%,
+    oklch(0.99 0.02 62 / 0.26) 100%
+  );
+  --glass-highlight: linear-gradient(160deg, oklch(1 0 0 / 0.14), oklch(1 0 0 / 0.02) 42%, transparent 62%);
+  --glass-lift: 0 40px 80px -40px oklch(0.08 0.02 45 / 0.95), 0 2px 0 0 oklch(0.99 0.01 80 / 0.08) inset;
+  --glass-caustic: radial-gradient(
+    60% 70% at 50% 0%,
+    color-mix(in oklch, var(--primary) 34%, transparent),
+    transparent 70%
+  );
+
+  --font-heading: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-label: ui-monospace, SFMono-Regular, monospace;
+
+  --radius: 0.75rem;
+  --radius-panel: min(1.5rem, 24px);
+  --radius-pill: 999px;
+  --shadow: 0 30px 80px -20px oklch(0.08 0.02 50 / 0.75), 0 2px 6px oklch(0.08 0.02 50 / 0.4);
+  --shadow-card: 0 40px 60px -30px oklch(0.08 0.02 45 / 0.9);
+  --glow: 0 0 0 1px oklch(0.75 0.15 48 / 0.4), 0 18px 60px -12px oklch(0.695 0.176 42 / 0.55);
+
+  --hero-size: clamp(2.75rem, 6.4vw, 5.25rem);
+  --hero-mobile: clamp(2.25rem, 11vw, 3.5rem);
+  --heading-tracking: -0.035em;
+  --heading-line: 1.02;
+  --heading-weight: 700;
+  --body-size: 1rem;
+  --body-line: 1.65;
+
+  --content-width: 1200px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section-space: clamp(4rem, 8vw, 7rem);
+  --layout-gap: 2rem;
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-fast: 220ms;
+  --motion-slow: 760ms;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-glass-border: var(--glass-border);
+  --color-glass-ink: var(--glass-ink);
+  --color-glass-sheen: var(--glass-sheen);
+  --color-glass-border-deep: var(--glass-border-deep);
+  --background-image-scrim: var(--scrim);
+  --background-image-specular: var(--specular);
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+  --font-label: var(--font-label);
+  --font-mono: var(--font-label);
+
+  --radius-sm: max(0px, calc(var(--radius) - 4px));
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-panel);
+  --radius-xl: calc(var(--radius-panel) + 6px);
+
+  --shadow-raised: var(--shadow);
+  --shadow-card: var(--shadow-card);
+  --shadow-glow: var(--glow);
+  --spacing-gutter: var(--gutter);
+  --spacing-section: var(--section-space);
+  --spacing-layout: var(--layout-gap);
+  --container-content: var(--content-width);
+}
