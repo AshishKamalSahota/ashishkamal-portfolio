@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Check, ChevronDown, Clock, Mail, Phone, Send } from 'lucide-react'
+import { Check, Clock, Mail, Phone, Send } from 'lucide-react'
 import { Reveal, revealDelay } from '@/components/Reveal'
 import { SiteFooter, SiteHeader } from '@/components/Shell'
 import { Input } from '@/components/ui/input'
@@ -27,6 +27,12 @@ export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', social: '', service: services[0].id as string, message: starterMessage })
   const [errors, setErrors] = useState<Errors>({})
   const [sent, setSent] = useState(false)
+
+  useEffect(() => {
+    if (inquiryType && starterMessage) {
+      setForm((f) => ({ ...f, message: starterMessage }))
+    }
+  }, [inquiryType, starterMessage])
 
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }))
@@ -83,15 +89,17 @@ export default function Contact() {
                   </a>
                 </dd>
               </div>
-              <div>
-                <dt className="font-label text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground">Landline</dt>
-                <dd className="mt-1.5">
-                  <a href="tel:01507357075" className="inline-flex min-h-11 items-center gap-2 text-foreground underline decoration-border underline-offset-4 hover:decoration-primary">
-                    <Phone className="size-4 text-primary" strokeWidth={1.5} aria-hidden="true" />
-                    01507357075
-                  </a>
-                </dd>
-              </div>
+              {BRAND.landline && (
+                <div>
+                  <dt className="font-label text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground">Landline</dt>
+                  <dd className="mt-1.5">
+                    <a href={`tel:${BRAND.landline}`} className="inline-flex min-h-11 items-center gap-2 text-foreground underline decoration-border underline-offset-4 hover:decoration-primary">
+                      <Phone className="size-4 text-primary" strokeWidth={1.5} aria-hidden="true" />
+                      {BRAND.landline}
+                    </a>
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt className="font-label text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground">Reply time</dt>
                 <dd className="mt-1.5 inline-flex items-center gap-2 text-foreground">
@@ -182,7 +190,6 @@ export default function Contact() {
                       className="h-12 w-full rounded-[var(--radius)] border border-glass-border bg-glass-strong px-4 text-sm text-foreground transition-colors hover:border-glass-border-bright focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg:not([class*='text-'])]:text-muted-foreground"
                     >
                       <SelectValue placeholder="Choose a service" />
-                      <ChevronDown className="size-4 opacity-70" aria-hidden="true" />
                     </SelectTrigger>
                     <SelectContent
                       position="popper"

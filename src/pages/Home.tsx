@@ -64,12 +64,15 @@ function GhostCta({ to, children }: { to: string; children: React.ReactNode }) {
    animation only nudges it, and reduced motion gets the final number. */
 function CountUp({ to, suffix = '', prefix = '' }: { to: number; suffix?: string; prefix?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
-  const [value, setValue] = useState(to)
+  const [value, setValue] = useState(0)
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setValue(to)
+      return
+    }
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries[0].isIntersecting) return
@@ -80,7 +83,6 @@ function CountUp({ to, suffix = '', prefix = '' }: { to: number; suffix?: string
           setValue(Math.round(to * (1 - Math.pow(1 - t, 3))))
           if (t < 1) requestAnimationFrame(tick)
         }
-        setValue(0)
         requestAnimationFrame(tick)
       },
       { threshold: 0.4 },

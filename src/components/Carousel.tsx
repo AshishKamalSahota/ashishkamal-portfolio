@@ -39,10 +39,13 @@ function useReducedMotion() {
 export function Carousel() {
   const [pos, setPos] = useState(0)
   const [dragging, setDragging] = useState(false)
-  const [paused, setPaused] = useState(true)
+  const [paused, setPaused] = useState(false)
   const hoverPaused = useRef(false)
+  const [inView, setInView] = useState(true)
+  const containerRef = useRef<HTMLDivElement>(null)
   const [motion, setMotion] = useState(false)
   const [lightbox, setLightbox] = useState<Clip | null>(null)
+  const [tickKey, setTickKey] = useState(0)
   const reduced = useReducedMotion()
 
   const start = useRef({ x: 0, y: 0, pos: 0, moved: 0, t: 0, captured: false, pointerId: -1 })
@@ -114,6 +117,10 @@ export function Carousel() {
     const dt = Math.max(1, performance.now() - start.current.t)
     const carried = (posRef.current - start.current.pos) / (dt / 1000)
     setDragging(false)
+    if (!hoverPaused.current && !document.hidden) {
+      setPaused(false)
+    }
+    setTickKey((k) => k + 1)
     /* a press that never became a drag is handled by the card's onClick */
     if (start.current.moved <= DRAG_THRESHOLD) {
       return
@@ -122,15 +129,32 @@ export function Carousel() {
     settle(target, carried)
   }
 
-  /* Autoplay — paused on hover, drag, focus inside, or when the tab is hidden. */
+  /* Autoplay — runs every STEP_MS unless paused, dragging, reduced motion, lightbox open, or not in view */
   useEffect(() => {
-    if (paused || dragging || reduced || lightbox) return
-    const id = window.setInterval(() => step(1), STEP_MS)
+    if (paused || dragging || reduced || lightbox || !inView) return
+    const id = window.setInterval(() => {
+      step(1)
+      setTickKey((k) => k + 1)
+    }, STEP_MS)
     return () => window.clearInterval(id)
-  }, [paused, dragging, reduced, lightbox, step])
+  }, [paused, dragging, reduced, lightbox, inView, tickKey, step])
+
+  /* IntersectionObserver to pause when scrolled out of view and resume when in view */
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting)
+      },
+      { threshold: 0.15 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
-      const onVis = () => setPaused(document.hidden || hoverPaused.current)
+    const onVis = () => setPaused(document.hidden || hoverPaused.current)
     document.addEventListener('visibilitychange', onVis)
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [])
@@ -179,6 +203,7 @@ export function Carousel() {
       />
 
       <div
+        ref={containerRef}
         role="group"
         aria-roledescription="carousel"
         aria-label="Recent short-form work. Drag, or use the left and right arrow keys."
@@ -189,9 +214,9 @@ export function Carousel() {
         onPointerCancel={onPointerUp}
         onKeyDown={onKeyDown}
         onMouseEnter={() => { hoverPaused.current = true; setPaused(true) }}
-        onMouseLeave={(e) => { hoverPaused.current = false; setPaused(document.hidden || e.currentTarget.contains(document.activeElement)) }}
-        onFocus={() => setPaused(true)}
-        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(document.hidden || hoverPaused.current) }}
+        onMouseLeave={() => { hoverPaused.current = false; if (!document.hidden) setPaused(false) }}
+        onFocus={(e) => { if (e.target.matches(':focus-visible')) setPaused(true) }}
+        onBlur={() => { if (!hoverPaused.current && !document.hidden) setPaused(false) }}
         className={cn(
           'relative flex h-[clamp(340px,112vw,500px)] touch-pan-y select-none items-center overflow-hidden [perspective:1100px] [perspective-origin:50%_42%] sm:h-[clamp(360px,72vw,500px)] sm:overflow-visible sm:[perspective:1600px]',
           dragging ? 'cursor-grabbing' : 'cursor-grab',
@@ -343,7 +368,10 @@ export function Carousel() {
       <div className="mt-7 flex items-center justify-center gap-4 sm:gap-6">
         <button
           type="button"
-          onClick={() => step(-1)}
+          onClick={() => {
+            step(-1)
+            setTickKey((k) => k + 1)
+          }}
           aria-label="Previous clip"
           className="grid size-11 shrink-0 place-items-center rounded-full border border-glass-border bg-glass-strong text-foreground backdrop-blur-xl transition-all duration-300 ease-[var(--ease-spring)] hover:-translate-x-0.5 hover:border-glass-border-bright hover:bg-foreground hover:text-background"
         >
@@ -358,14 +386,18 @@ export function Carousel() {
               role="tab"
               aria-selected={active === i}
               aria-label={`${c.title}${i === active ? ', selected' : ''}`}
-              onClick={() => settle(Math.round(pos) + offsetOf(i))}
+              onClick={() => {
+                settle(Math.round(pos) + offsetOf(i))
+                setTickKey((k) => k + 1)
+              }}
               className={cn(
                 'relative h-2 rounded-full transition-all duration-500 ease-[var(--ease-spring)] before:absolute before:-inset-x-2 before:-inset-y-3',
                 active === i ? 'w-8 bg-primary' : 'w-2 bg-foreground/55 hover:bg-foreground/80',
               )}
             >
-              {active === i && !reduced && !paused && (
+              {active === i && !reduced && !paused && inView && (
                 <span
+                  key={`${active}-${tickKey}`}
                   aria-hidden="true"
                   className="absolute inset-0 origin-left rounded-full bg-primary-foreground/50 [animation:rail_6s_linear_infinite] motion-reduce:hidden"
                 />
@@ -376,7 +408,10 @@ export function Carousel() {
 
         <button
           type="button"
-          onClick={() => step(1)}
+          onClick={() => {
+            step(1)
+            setTickKey((k) => k + 1)
+          }}
           aria-label="Next clip"
           className="grid size-11 shrink-0 place-items-center rounded-full border border-glass-border bg-glass-strong text-foreground backdrop-blur-xl transition-all duration-300 ease-[var(--ease-spring)] hover:translate-x-0.5 hover:border-glass-border-bright hover:bg-foreground hover:text-background"
         >

@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Play, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Play, X } from 'lucide-react'
 import { ClipPlayer, clipIsWide } from '@/components/ClipPlayer'
 import { Reveal, revealDelay } from '@/components/Reveal'
 import { SiteFooter, SiteHeader } from '@/components/Shell'
@@ -11,6 +11,19 @@ import { cn } from '@/lib/utils'
 /* Selecting a reel card opens its embedded YouTube player or local video in-page. */
 
 function Player({ clip, onClose }: { clip: Clip; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    const originalOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = originalOverflow
+    }
+  }, [onClose])
+
+  const youtubeUrl = clip.link || (clip.embed ? `https://www.youtube.com/watch?v=${clip.embed}` : null)
+
   return (
     <div
       role="dialog"
@@ -28,11 +41,26 @@ function Player({ clip, onClose }: { clip: Clip; onClose: () => void }) {
       >
         <ClipPlayer clip={clip} />
         <div className="border-t border-glass-border bg-glass p-4 backdrop-blur-xl sm:p-5">
-          <p className="font-display text-lg font-bold tracking-[-0.03em]">{clip.title}</p>
-          <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-glass-ink">
-            <span>{clip.platform}</span>
-            <span>{clip.format}</span>
-            <span>{clip.creator}</span>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-display text-lg font-bold tracking-[-0.03em]">{clip.title}</p>
+              <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-glass-ink">
+                <span>{clip.platform}</span>
+                <span>{clip.format}</span>
+                <span>{clip.creator}</span>
+              </div>
+            </div>
+            {youtubeUrl && (
+              <a
+                href={youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-glass-border bg-glass-strong px-3.5 text-xs font-medium text-foreground transition-colors hover:border-glass-border-bright hover:bg-foreground hover:text-background"
+              >
+                Open on YouTube
+                <ArrowUpRight className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+              </a>
+            )}
           </div>
           {!clip.video && (
             <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
@@ -68,7 +96,7 @@ export default function Work() {
             <Reveal>
               <p className="font-label text-xs uppercase tracking-[0.18em] text-primary">Work</p>
               <h1 className="mt-4 max-w-[20ch] font-display text-[clamp(2.25rem,5.4vw,4.25rem)] font-extrabold leading-[0.96] tracking-[-0.045em]">
-                Seven pieces, in the order they came to me
+                Eight pieces, in the order they came to me
               </h1>
             </Reveal>
             <Reveal delay={120} className="max-w-[42ch] text-muted-foreground lg:pb-2">

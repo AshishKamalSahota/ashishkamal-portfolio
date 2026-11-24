@@ -10,7 +10,7 @@ export const BRAND = {
   owner: 'Ashish Kamal',
   tagline: 'Short-form cuts for people who post for a living — cut by Ashish himself, 24–48 hours after you send the clips.',
   email: 'hello@ashishkamal.com',
-  landline: '', // Add the actual number here before publishing; not provided yet.
+  landline: '01507357075',
   instagram: 'https://www.instagram.com/ix.axh.25/',
   /* Fill this in with the channel URL once the channel's address is known —
      left as the bare host it only sent visitors to YouTube's home page. */
@@ -70,6 +70,7 @@ export const clips: Clip[] = [
     format: '9:16',
     creator: 'Clip 02',
     embed: 'dD5yf9xZlkI',
+    link: 'https://www.youtube.com/watch?v=dD5yf9xZlkI',
   },
   {
     slug: 'yt-intro-1',
@@ -80,9 +81,10 @@ export const clips: Clip[] = [
     width: 321,
     height: 568,
     caption: 'Title card on the first beat',
-    format: '16:9',
+    format: '9:16',
     creator: 'Clip 03',
     embed: 'LNtEzclAoNI',
+    link: 'https://www.youtube.com/watch?v=LNtEzclAoNI',
   },
   {
     slug: 'gaming-intro',
@@ -96,6 +98,7 @@ export const clips: Clip[] = [
     format: '9:16',
     creator: 'Clip 04',
     embed: 'FSDWx2ua96o',
+    link: 'https://www.youtube.com/watch?v=FSDWx2ua96o',
   },
   {
     slug: 'gaming-video-intro',
@@ -109,6 +112,7 @@ export const clips: Clip[] = [
     format: '16:9',
     creator: 'Clip 05',
     embed: 'Ainfjfkhlb0',
+    link: 'https://www.youtube.com/watch?v=Ainfjfkhlb0',
   },
   {
     slug: 'long-yt-intro',
@@ -119,9 +123,10 @@ export const clips: Clip[] = [
     width: 1280,
     height: 720,
     caption: 'Shot vertical, cut for the long watch',
-    format: '9:16',
+    format: '16:9',
     creator: 'Clip 06',
     embed: 'TTvIX0M-uFQ',
+    link: 'https://www.youtube.com/watch?v=TTvIX0M-uFQ',
   },
   {
     slug: 'shorts-06',
@@ -135,6 +140,7 @@ export const clips: Clip[] = [
     format: '9:16',
     creator: 'Clip 07',
     embed: 'dy92j-SmncM',
+    link: 'https://www.youtube.com/watch?v=dy92j-SmncM',
   },
   {
     slug: 'gaming-video-intro-clip-08',
@@ -148,6 +154,7 @@ export const clips: Clip[] = [
     format: '9:16',
     creator: 'Clip 08',
     embed: '89y8ZcP8gSA',
+    link: 'https://www.youtube.com/watch?v=89y8ZcP8gSA',
   },
 ]
 
