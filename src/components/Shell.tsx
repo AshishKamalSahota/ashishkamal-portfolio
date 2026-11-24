@@ -43,15 +43,25 @@ export function SiteHeader() {
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-            {links.map((l) => (
-              <a
-                key={l.to}
-                href={l.to}
-                className="inline-flex min-h-11 items-center rounded-full px-3.5 text-sm text-foreground transition-colors hover:bg-glass-strong hover:text-foreground"
-              >
-                {l.label}
-              </a>
-            ))}
+            {links.map((l) =>
+              l.to.includes('#') ? (
+                <a
+                  key={l.to}
+                  href={l.to}
+                  className="inline-flex min-h-11 items-center rounded-full px-3.5 text-sm text-foreground transition-colors hover:bg-glass-strong hover:text-foreground"
+                >
+                  {l.label}
+                </a>
+              ) : (
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  className="inline-flex min-h-11 items-center rounded-full px-3.5 text-sm text-foreground transition-colors hover:bg-glass-strong hover:text-foreground"
+                >
+                  {l.label}
+                </Link>
+              ),
+            )}
           </nav>
 
           <div className="flex items-center gap-2">
@@ -81,16 +91,27 @@ export function SiteHeader() {
           className="mt-2 overflow-hidden rounded-[var(--radius-panel)] border border-glass-border bg-popover/85 p-2 backdrop-blur-2xl md:hidden"
         >
           <nav aria-label="Main, mobile" className="flex flex-col bg-transparent">
-            {links.map((l) => (
-              <a
-                key={l.to}
-                href={l.to}
-                onClick={() => setOpen(false)}
-                className="flex min-h-12 items-center rounded-[var(--radius)] px-4 text-base text-foreground transition-colors hover:bg-glass-strong"
-              >
-                {l.label}
-              </a>
-            ))}
+            {links.map((l) =>
+              l.to.includes('#') ? (
+                <a
+                  key={l.to}
+                  href={l.to}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center rounded-[var(--radius)] px-4 text-base text-foreground transition-colors hover:bg-glass-strong"
+                >
+                  {l.label}
+                </a>
+              ) : (
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center rounded-[var(--radius)] px-4 text-base text-foreground transition-colors hover:bg-glass-strong"
+                >
+                  {l.label}
+                </Link>
+              ),
+            )}
             <Link
               to="/contact"
               className="mt-1 flex min-h-12 items-center justify-between rounded-[var(--radius)] bg-primary px-4 text-base font-medium text-primary-foreground"
@@ -133,12 +154,14 @@ export function SiteFooter() {
             >
               {BRAND.email}
             </a>
-            <a
-              href="tel:01507357075"
-              className="inline-flex min-h-11 w-fit items-center text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-primary"
-            >
-              01507357075
-            </a>
+            {BRAND.landline && (
+              <a
+                href={`tel:${BRAND.landline}`}
+                className="inline-flex min-h-11 w-fit items-center text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-primary"
+              >
+                {BRAND.landline}
+              </a>
+            )}
           </div>
           <nav aria-label="Footer">
             <h2 className="font-label text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground">Site</h2>

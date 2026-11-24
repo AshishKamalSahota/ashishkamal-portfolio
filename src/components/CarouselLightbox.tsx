@@ -1,10 +1,21 @@
-import { Play, X } from 'lucide-react'
+import { useEffect } from 'react'
+import { ArrowUpRight, Play, X } from 'lucide-react'
 import type { Clip } from '@/data/site'
 import { ClipPlayer, clipIsWide } from '@/components/ClipPlayer'
 import { cn } from '@/lib/utils'
 
 /* The selected clip plays in the embedded YouTube player or from a local video file. */
 export function CarouselLightbox({ clip, onClose }: { clip: Clip; onClose: () => void }) {
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = originalOverflow
+    }
+  }, [])
+
+  const youtubeUrl = clip.link || (clip.embed ? `https://www.youtube.com/watch?v=${clip.embed}` : null)
+
   return (
     <div
       role="dialog"
@@ -25,14 +36,29 @@ export function CarouselLightbox({ clip, onClose }: { clip: Clip; onClose: () =>
         <ClipPlayer clip={clip} className="max-h-[calc(100dvh-12rem)]" />
 
         <div className="border-t border-glass-border bg-card p-4">
-          <p className="font-display text-lg font-bold tracking-[-0.03em] text-foreground">{clip.title}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-glass-ink">
-            <span>{clip.platform}</span>
-            <span>{clip.format}</span>
-            <span className="inline-flex items-center gap-1 text-primary">
-              <Play className="size-3.5" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-              {clip.embed || clip.video ? 'Plays here' : 'Still preview'}
-            </span>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-display text-lg font-bold tracking-[-0.03em] text-foreground">{clip.title}</p>
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-glass-ink">
+                <span>{clip.platform}</span>
+                <span>{clip.format}</span>
+                <span className="inline-flex items-center gap-1 text-primary">
+                  <Play className="size-3.5" fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                  {clip.embed || clip.video ? 'Plays here' : 'Still preview'}
+                </span>
+              </div>
+            </div>
+            {youtubeUrl && (
+              <a
+                href={youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-glass-border bg-glass-strong px-3.5 text-xs font-medium text-foreground transition-colors hover:border-glass-border-bright hover:bg-foreground hover:text-background"
+              >
+                Open on YouTube
+                <ArrowUpRight className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+              </a>
+            )}
           </div>
           {!clip.video && !clip.embed && (
             <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">

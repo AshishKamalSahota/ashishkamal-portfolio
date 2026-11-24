@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils'
 const CARD_W = 244
 const CARD_H = 434
 const GAP = CARD_W * 0.9
-// Seven clips total: the new 16:9 gaming intro is Clip 05 in the reel.
+// Eight clips total in the reel.
 const carouselClips = clips
 const DRAG_THRESHOLD = 6
 const STEP_MS = 6000
@@ -114,11 +114,8 @@ export function Carousel() {
     const dt = Math.max(1, performance.now() - start.current.t)
     const carried = (posRef.current - start.current.pos) / (dt / 1000)
     setDragging(false)
-    /* a press that never became a drag is a tap: open the card under it */
+    /* a press that never became a drag is handled by the card's onClick */
     if (start.current.moved <= DRAG_THRESHOLD) {
-      const d = offsetOf(active)
-      if (Math.abs(d) < 0.4) setLightbox(carouselClips[active])
-      else settle(Math.round(posRef.current) + d)
       return
     }
     const target = Math.round(posRef.current + Math.sign(carried) * Math.min(0.6, Math.abs(carried) * 0.12))

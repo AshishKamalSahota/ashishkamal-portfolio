@@ -1,6 +1,6 @@
-# Site
+# Ashish Kamal — Portfolio
 
-Built with AI Fiesta. React 19 + Vite + TypeScript + Tailwind v4 + React Router.
+React 19 + Vite + TypeScript + Tailwind v4 + React Router.
 
 ```sh
 pnpm install
