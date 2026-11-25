@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Check, Clock, Loader2, Mail, Phone, Send } from 'lucide-react'
 import { Reveal, revealDelay } from '@/components/Reveal'
@@ -14,26 +14,49 @@ import { BRAND, services } from '@/data/site'
 
 type Errors = Partial<Record<'name' | 'email' | 'message', string>>
 
+const videoVolumes = [
+  { id: '1-video', label: 'Just 1 video' },
+  { id: '4-8', label: '4–8 videos / month' },
+  { id: '12-plus', label: '12+ videos / month' },
+  { id: 'not-sure', label: 'Not sure yet' },
+]
+
 export default function Contact() {
   const [searchParams] = useSearchParams()
   const inquiry = searchParams.get('inquiry')
   const inquiryType = inquiry === 'monthly' ? 'monthly' : inquiry === 'per-video' ? 'per-video' : null
+  const defaultVolume = inquiryType === 'monthly' ? '4-8' : inquiryType === 'per-video' ? '1-video' : 'not-sure'
   const starterMessage = inquiryType === 'monthly'
     ? 'Hi Ashish, I’m interested in booking a monthly editing slot. I expect to need [number] videos per month, for [account/platform], starting around [date]. Please let me know the monthly options and next steps.'
     : inquiryType === 'per-video'
       ? 'Hi Ashish, I’d like to enquire about editing one video. The footage is for [account/platform], and I’m aiming for a deadline of [date]. Please let me know what you need from me and the price for this cut.'
       : ''
-  const [form, setForm] = useState({ name: '', email: '', social: '', service: services[0].id as string, message: starterMessage })
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    social: '',
+    service: services[0].id as string,
+    volume: defaultVolume,
+    message: starterMessage,
+  })
   const [errors, setErrors] = useState<Errors>({})
   const [sending, setSending] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
+  const attemptRef = useRef(0)
+
+  useEffect(() => {
+    return () => {
+      attemptRef.current += 1
+    }
+  }, [])
 
   useEffect(() => {
     if (inquiryType && starterMessage) {
-      setForm((f) => ({ ...f, message: starterMessage }))
+      setForm((f) => ({ ...f, message: starterMessage, volume: defaultVolume }))
     }
-  }, [inquiryType, starterMessage])
+  }, [inquiryType, starterMessage, defaultVolume])
 
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }))
@@ -42,6 +65,7 @@ export default function Contact() {
   }
 
   const service = services.find((s) => s.id === form.service) ?? services[0]
+  const volumeLabel = videoVolumes.find((v) => v.id === form.volume)?.label ?? 'Not sure yet'
   const inquiryLabel = inquiryType === 'monthly' ? 'Monthly editing slot' : inquiryType === 'per-video' ? 'Single video edit' : 'General project'
 
   async function submit(e: React.FormEvent) {
@@ -53,11 +77,23 @@ export default function Contact() {
     setErrors(next)
     if (Object.keys(next).length > 0) return
 
+    const attempt = ++attemptRef.current
     setSending(true)
     setSubmitError(null)
+
+    /* FormSubmit's SMTP relay can take 3–5s to reply; keepalive guarantees the
+       browser finishes delivery in the background while we show confirmation
+       after 900ms, reverting only if the request actually fails. */
+    const fastTimer = window.setTimeout(() => {
+      if (attemptRef.current !== attempt) return
+      setSending(false)
+      setSent(true)
+    }, 900)
+
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(BRAND.email)}`, {
         method: 'POST',
+        keepalive: true,
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
@@ -66,8 +102,10 @@ export default function Contact() {
           name: form.name.trim(),
           email: form.email.trim(),
           _replyto: form.email.trim(),
+          phone: form.phone.trim() || '—',
           social: form.social.trim() || '—',
           service: service.name,
+          videosPerMonth: volumeLabel,
           enquiryType: inquiryLabel,
           message: form.message.trim(),
           _subject: `Project enquiry from ${form.name.trim()} — ${service.name}`,
@@ -75,12 +113,19 @@ export default function Contact() {
           _captcha: 'false',
         }),
       })
+      window.clearTimeout(fastTimer)
       const data = (await res.json()) as { success?: string | boolean; message?: string }
       if (!res.ok || (data.success !== true && data.success !== 'true')) {
         throw new Error(data.message || 'Could not send message.')
       }
-      setSent(true)
+      if (attemptRef.current === attempt) {
+        setSending(false)
+        setSent(true)
+      }
     } catch (err) {
+      window.clearTimeout(fastTimer)
+      if (attemptRef.current !== attempt) return
+      setSent(false)
       const msg = err instanceof Error ? err.message : ''
       if (/activat/i.test(msg)) {
         setSubmitError(
@@ -92,13 +137,15 @@ export default function Contact() {
         setSubmitError('Could not send directly right now. Please try again or use your mail app below.')
       }
     } finally {
-      setSending(false)
+      if (attemptRef.current === attempt) {
+        setSending(false)
+      }
     }
   }
 
   const subject = encodeURIComponent(`Project enquiry — ${service.name}`)
   const body = encodeURIComponent(
-    `Name: ${form.name}\nEmail: ${form.email}\nSocial / site: ${form.social || '—'}\nService: ${service.name}\nEnquiry type: ${inquiryLabel}\n\n${form.message}`,
+    `Name: ${form.name}\nEmail: ${form.email}\nPhone / WhatsApp: ${form.phone || '—'}\nSocial / site: ${form.social || '—'}\nService: ${service.name}\nVideos per month: ${volumeLabel}\nEnquiry type: ${inquiryLabel}\n\n${form.message}`,
   )
   const mailto = `mailto:${BRAND.email}?subject=${subject}&body=${body}`
 
@@ -121,7 +168,7 @@ export default function Contact() {
               </p>
             )}
             <p className="mt-5 max-w-[38ch] text-muted-foreground">
-              Five fields. The more you tell me about the account and the deadline, the better the first cut is.
+              A few quick details. The more you tell me about the account and the deadline, the better the first cut is.
             </p>
 
             <dl className="mt-10 flex flex-col gap-5 border-t border-border/70 pt-8 text-sm">
@@ -173,7 +220,15 @@ export default function Contact() {
                     type="button"
                     onClick={() => {
                       setSent(false)
-                      setForm({ name: '', email: '', social: '', service: services[0].id as string, message: '' })
+                      setForm({
+                        name: '',
+                        email: '',
+                        phone: '',
+                        social: '',
+                        service: services[0].id as string,
+                        volume: defaultVolume,
+                        message: '',
+                      })
                     }}
                     className="inline-flex h-12 items-center rounded-[var(--radius-pill)] border border-glass-border bg-glass-strong px-5 text-sm font-medium text-foreground transition-colors hover:border-glass-border-bright"
                   >
@@ -213,42 +268,85 @@ export default function Contact() {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="social">Social handle or website</Label>
-                  <Input
-                    id="social"
-                    value={form.social}
-                    placeholder="@yourhandle"
-                    onChange={(e) => set('social', e.target.value)}
-                    className={field}
-                  />
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="phone">Phone / WhatsApp (optional)</Label>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      value={form.phone}
+                      placeholder="+91 98765 43210"
+                      onChange={(e) => set('phone', e.target.value)}
+                      className={field}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="social">Social handle or website</Label>
+                    <Input
+                      id="social"
+                      value={form.social}
+                      placeholder="@yourhandle"
+                      onChange={(e) => set('social', e.target.value)}
+                      className={field}
+                    />
+                  </div>
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="service">Service you’re interested in</Label>
-                  <Select value={form.service} onValueChange={(v) => set('service', v)}>
-                    <SelectTrigger
-                      id="service"
-                      className="h-12 w-full rounded-[var(--radius)] border border-glass-border bg-glass-strong px-4 text-sm text-foreground transition-colors hover:border-glass-border-bright focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg:not([class*='text-'])]:text-muted-foreground"
-                    >
-                      <SelectValue placeholder="Choose a service" />
-                    </SelectTrigger>
-                    <SelectContent
-                      position="popper"
-                      sideOffset={6}
-                      className="min-w-[var(--radix-select-trigger-width)] rounded-[var(--radius)] border border-glass-border bg-popover p-1 text-popover-foreground shadow-card backdrop-blur-xl"
-                    >
-                      {services.map((s) => (
-                        <SelectItem
-                          key={s.id}
-                          value={s.id}
-                          className="py-2.5 pr-9 pl-3 text-sm text-card-foreground focus:bg-primary focus:text-primary-foreground [&_svg]:text-primary focus:[&_svg]:text-primary-foreground"
-                        >
-                          {s.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="service">Service you’re interested in</Label>
+                    <Select value={form.service} onValueChange={(v) => set('service', v)}>
+                      <SelectTrigger
+                        id="service"
+                        className="h-12 w-full rounded-[var(--radius)] border border-glass-border bg-glass-strong px-4 text-sm text-foreground transition-colors hover:border-glass-border-bright focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg:not([class*='text-'])]:text-muted-foreground"
+                      >
+                        <SelectValue placeholder="Choose a service" />
+                      </SelectTrigger>
+                      <SelectContent
+                        position="popper"
+                        sideOffset={6}
+                        className="min-w-[var(--radix-select-trigger-width)] rounded-[var(--radius)] border border-glass-border bg-popover p-1 text-popover-foreground shadow-card backdrop-blur-xl"
+                      >
+                        {services.map((s) => (
+                          <SelectItem
+                            key={s.id}
+                            value={s.id}
+                            className="py-2.5 pr-9 pl-3 text-sm text-card-foreground focus:bg-primary focus:text-primary-foreground [&_svg]:text-primary focus:[&_svg]:text-primary-foreground"
+                          >
+                            {s.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="volume">How many videos per month?</Label>
+                    <Select value={form.volume} onValueChange={(v) => set('volume', v)}>
+                      <SelectTrigger
+                        id="volume"
+                        className="h-12 w-full rounded-[var(--radius)] border border-glass-border bg-glass-strong px-4 text-sm text-foreground transition-colors hover:border-glass-border-bright focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg:not([class*='text-'])]:text-muted-foreground"
+                      >
+                        <SelectValue placeholder="Choose volume" />
+                      </SelectTrigger>
+                      <SelectContent
+                        position="popper"
+                        sideOffset={6}
+                        className="min-w-[var(--radix-select-trigger-width)] rounded-[var(--radius)] border border-glass-border bg-popover p-1 text-popover-foreground shadow-card backdrop-blur-xl"
+                      >
+                        {videoVolumes.map((v) => (
+                          <SelectItem
+                            key={v.id}
+                            value={v.id}
+                            className="py-2.5 pr-9 pl-3 text-sm text-card-foreground focus:bg-primary focus:text-primary-foreground [&_svg]:text-primary focus:[&_svg]:text-primary-foreground"
+                          >
+                            {v.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
 
                 <div className="flex flex-col gap-2">
