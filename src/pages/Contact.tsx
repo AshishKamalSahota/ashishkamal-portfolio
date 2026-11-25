@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Check, Clock, Mail, Phone, Send } from 'lucide-react'
+import { Check, Clock, Loader2, Mail, Phone, Send } from 'lucide-react'
 import { Reveal, revealDelay } from '@/components/Reveal'
 import { SiteFooter, SiteHeader } from '@/components/Shell'
 import { Input } from '@/components/ui/input'
@@ -9,9 +9,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { BRAND, services } from '@/data/site'
 
-/* The enquiry form validates, then hands what was typed to the visitor's own
-   mail app. There is no mailbox behind this site, and the confirmation says so
-   rather than pretending the message was delivered. */
+/* The enquiry form validates and submits directly to Ashish's inbox via
+   FormSubmit, with a fallback mailto link if the network request fails. */
 
 type Errors = Partial<Record<'name' | 'email' | 'message', string>>
 
@@ -26,6 +25,8 @@ export default function Contact() {
       : ''
   const [form, setForm] = useState({ name: '', email: '', social: '', service: services[0].id as string, message: starterMessage })
   const [errors, setErrors] = useState<Errors>({})
+  const [sending, setSending] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
 
   useEffect(() => {
@@ -37,9 +38,13 @@ export default function Contact() {
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }))
     if (errors[key as keyof Errors]) setErrors((e) => ({ ...e, [key]: undefined }))
+    if (submitError) setSubmitError(null)
   }
 
-  function submit(e: React.FormEvent) {
+  const service = services.find((s) => s.id === form.service) ?? services[0]
+  const inquiryLabel = inquiryType === 'monthly' ? 'Monthly editing slot' : inquiryType === 'per-video' ? 'Single video edit' : 'General project'
+
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
     const next: Errors = {}
     if (!form.name.trim()) next.name = 'Tell me who you are so the reply has a name on it.'
@@ -47,13 +52,53 @@ export default function Contact() {
     if (form.message.trim().length < 12) next.message = 'A sentence about the footage and the deadline is enough.'
     setErrors(next)
     if (Object.keys(next).length > 0) return
-    setSent(true)
+
+    setSending(true)
+    setSubmitError(null)
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(BRAND.email)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          _replyto: form.email.trim(),
+          social: form.social.trim() || '—',
+          service: service.name,
+          enquiryType: inquiryLabel,
+          message: form.message.trim(),
+          _subject: `Project enquiry from ${form.name.trim()} — ${service.name}`,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      })
+      const data = (await res.json()) as { success?: string | boolean; message?: string }
+      if (!res.ok || (data.success !== true && data.success !== 'true')) {
+        throw new Error(data.message || 'Could not send message.')
+      }
+      setSent(true)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : ''
+      if (/activat/i.test(msg)) {
+        setSubmitError(
+          `One-time setup: An activation email was sent to ${BRAND.email}. Click "Activate Form" in your inbox, then try again.`,
+        )
+      } else if (msg) {
+        setSubmitError(`${msg} You can also send it using your mail app below.`)
+      } else {
+        setSubmitError('Could not send directly right now. Please try again or use your mail app below.')
+      }
+    } finally {
+      setSending(false)
+    }
   }
 
-  const service = services.find((s) => s.id === form.service) ?? services[0]
   const subject = encodeURIComponent(`Project enquiry — ${service.name}`)
   const body = encodeURIComponent(
-    `Name: ${form.name}\nEmail: ${form.email}\nSocial / site: ${form.social || '—'}\nService: ${service.name}\nEnquiry type: ${inquiryType === 'monthly' ? 'Monthly editing slot' : inquiryType === 'per-video' ? 'Single video edit' : 'General project'}\n\n${form.message}`,
+    `Name: ${form.name}\nEmail: ${form.email}\nSocial / site: ${form.social || '—'}\nService: ${service.name}\nEnquiry type: ${inquiryLabel}\n\n${form.message}`,
   )
   const mailto = `mailto:${BRAND.email}?subject=${subject}&body=${body}`
 
@@ -118,24 +163,21 @@ export default function Contact() {
                 <span className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground">
                   <Check className="size-5" strokeWidth={2} aria-hidden="true" />
                 </span>
-                <h2 className="mt-5 font-display text-2xl font-bold tracking-[-0.035em]">Your enquiry is ready to send</h2>
+                <h2 className="mt-5 font-display text-2xl font-bold tracking-[-0.035em]">Message sent</h2>
                 <p className="mt-2 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
-                  This site has no mailbox behind it, so nothing has been delivered yet. The button below opens your own
-                  mail app with everything you typed already in the message — hit send there and it reaches me.
+                  Thanks for reaching out — your enquiry has been delivered to{' '}
+                  <span className="text-foreground">{BRAND.email}</span>. I’ll get back to you within one working day.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <a
-                    href={mailto}
-                    className="inline-flex h-12 items-center gap-2 rounded-[var(--radius-pill)] bg-gradient-to-b from-[color-mix(in_oklch,var(--primary)_88%,white)] to-primary px-5 text-sm font-semibold text-primary-foreground transition-all duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:shadow-glow"
-                  >
-                    Open in your mail app <Send className="size-4" strokeWidth={2} aria-hidden="true" />
-                  </a>
                   <button
                     type="button"
-                    onClick={() => setSent(false)}
+                    onClick={() => {
+                      setSent(false)
+                      setForm({ name: '', email: '', social: '', service: services[0].id as string, message: '' })
+                    }}
                     className="inline-flex h-12 items-center rounded-[var(--radius-pill)] border border-glass-border bg-glass-strong px-5 text-sm font-medium text-foreground transition-colors hover:border-glass-border-bright"
                   >
-                    Edit the enquiry
+                    Send another message
                   </button>
                 </div>
               </div>
@@ -224,14 +266,35 @@ export default function Contact() {
                   {errors.message && <p id="message-error" className="text-xs text-destructive">{errors.message}</p>}
                 </div>
 
+                {submitError && (
+                  <div className="rounded-[var(--radius)] border border-destructive/40 bg-destructive/10 p-3 text-xs text-foreground">
+                    <p>{submitError}</p>
+                    <a
+                      href={mailto}
+                      className="mt-2 inline-flex items-center gap-1.5 font-medium text-primary underline underline-offset-4"
+                    >
+                      Open in your mail app <Send className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                    </a>
+                  </div>
+                )}
+
                 <div className="flex flex-wrap items-center gap-4 pt-1">
                   <button
                     type="submit"
-                    className="inline-flex h-12 items-center gap-2 rounded-[var(--radius-pill)] bg-gradient-to-b from-[color-mix(in_oklch,var(--primary)_88%,white)] to-primary px-6 text-sm font-semibold text-primary-foreground transition-all duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:shadow-glow"
+                    disabled={sending}
+                    className="inline-flex h-12 items-center gap-2 rounded-[var(--radius-pill)] bg-gradient-to-b from-[color-mix(in_oklch,var(--primary)_88%,white)] to-primary px-6 text-sm font-semibold text-primary-foreground transition-all duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:shadow-glow disabled:pointer-events-none disabled:opacity-60"
                   >
-                    Submit <Send className="size-4" strokeWidth={2} aria-hidden="true" />
+                    {sending ? (
+                      <>
+                        Sending… <Loader2 className="size-4 animate-spin" strokeWidth={2} aria-hidden="true" />
+                      </>
+                    ) : (
+                      <>
+                        Submit <Send className="size-4" strokeWidth={2} aria-hidden="true" />
+                      </>
+                    )}
                   </button>
-                  <p className="text-xs text-muted-foreground">Nothing is stored on this site</p>
+                  <p className="text-xs text-muted-foreground">Sent directly to {BRAND.email}</p>
                 </div>
               </form>
             )}
