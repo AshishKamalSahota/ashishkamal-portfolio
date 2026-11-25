@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, ArrowUpRight, Play, X } from 'lucide-react'
-import { ClipPlayer, clipIsWide } from '@/components/ClipPlayer'
+import { ClipPlayer, clipIsSquare, clipIsWide } from '@/components/ClipPlayer'
 import { Reveal, revealDelay } from '@/components/Reveal'
 import { SiteFooter, SiteHeader } from '@/components/Shell'
 import { Meta } from '@/components/Meta'
@@ -35,7 +35,11 @@ function Player({ clip, onClose }: { clip: Clip; onClose: () => void }) {
       <div
         className={cn(
           'relative my-auto w-full max-h-[calc(100dvh-1.5rem)] overflow-x-hidden overflow-y-auto rounded-[var(--radius-panel)] border border-glass-border-bright bg-glass backdrop-blur-2xl shadow-raised [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:max-h-[calc(100dvh-3rem)]',
-          clipIsWide(clip) ? 'max-w-[min(46rem,94vw)]' : 'max-w-[min(22rem,88vw)]',
+          clipIsWide(clip)
+            ? 'max-w-[min(46rem,94vw)]'
+            : clipIsSquare(clip)
+              ? 'max-w-[min(32rem,92vw)]'
+              : 'max-w-[min(22rem,88vw)]',
         )}
         onClick={(e) => e.stopPropagation()}
       >
@@ -96,7 +100,7 @@ export default function Work() {
             <Reveal>
               <p className="font-label text-xs uppercase tracking-[0.18em] text-primary">Work</p>
               <h1 className="mt-4 max-w-[20ch] font-display text-[clamp(2.25rem,5.4vw,4.25rem)] font-extrabold leading-[0.96] tracking-[-0.045em]">
-                Eight pieces, in the order they came to me
+                Nine pieces, in the order they came to me
               </h1>
             </Reveal>
             <Reveal delay={120} className="max-w-[42ch] text-muted-foreground lg:pb-2">

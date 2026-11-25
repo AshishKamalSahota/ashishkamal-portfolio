@@ -156,6 +156,20 @@ export const clips: Clip[] = [
     embed: '89y8ZcP8gSA',
     link: 'https://www.youtube.com/watch?v=89y8ZcP8gSA',
   },
+  {
+    slug: 'professional-edit',
+    title: 'Professional Edit',
+    platform: 'Reels',
+    poster: '/images/card-clip-09.jpg',
+    alt: 'Ashish sitting cross-legged on a sofa in a striped shirt and green sneakers, opening a notebook under warm studio lighting',
+    width: 1024,
+    height: 1024,
+    caption: '1:1 Reel, cut for the feed',
+    format: '1:1',
+    creator: 'Clip 09',
+    embed: 'r6qUCRLt0Ko',
+    link: 'https://youtube.com/shorts/r6qUCRLt0Ko',
+  },
 ]
 
 export const services = [

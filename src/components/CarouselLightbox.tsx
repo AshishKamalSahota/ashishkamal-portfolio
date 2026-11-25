@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { ArrowUpRight, Play, X } from 'lucide-react'
 import type { Clip } from '@/data/site'
-import { ClipPlayer, clipIsWide } from '@/components/ClipPlayer'
+import { ClipPlayer, clipIsSquare, clipIsWide } from '@/components/ClipPlayer'
 import { cn } from '@/lib/utils'
 
 /* The selected clip plays in the embedded YouTube player or from a local video file. */
@@ -27,7 +27,11 @@ export function CarouselLightbox({ clip, onClose }: { clip: Clip; onClose: () =>
       <div
         className={cn(
           'relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-[22px] border border-glass-border-bright bg-card shadow-raised',
-          clipIsWide(clip) ? 'max-h-full max-w-[min(44rem,94vw)]' : 'max-h-full max-w-[min(24rem,90vw)]',
+          clipIsWide(clip)
+            ? 'max-h-full max-w-[min(44rem,94vw)]'
+            : clipIsSquare(clip)
+              ? 'max-h-full max-w-[min(32rem,92vw)]'
+              : 'max-h-full max-w-[min(24rem,90vw)]',
         )}
         onClick={(e) => e.stopPropagation()}
       >

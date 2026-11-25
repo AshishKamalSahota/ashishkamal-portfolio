@@ -7,8 +7,12 @@ export function clipIsWide(clip: Clip) {
   return clip.width > clip.height
 }
 
+export function clipIsSquare(clip: Clip) {
+  return clip.format === '1:1' || clip.width === clip.height
+}
+
 export function ClipPlayer({ clip, className }: { clip: Clip; className?: string }) {
-  const box = clipIsWide(clip) ? 'aspect-video' : 'aspect-[9/16]'
+  const box = clipIsWide(clip) ? 'aspect-video' : clipIsSquare(clip) ? 'aspect-square' : 'aspect-[9/16]'
 
   return (
     <div className={cn('relative w-full overflow-hidden bg-background', box, className)}>
