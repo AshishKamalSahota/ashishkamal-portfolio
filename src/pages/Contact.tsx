@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Check, Clock, Loader2, Mail, Phone, Send } from 'lucide-react'
 import { Reveal, revealDelay } from '@/components/Reveal'
@@ -44,13 +44,6 @@ export default function Contact() {
   const [sending, setSending] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
-  const attemptRef = useRef(0)
-
-  useEffect(() => {
-    return () => {
-      attemptRef.current += 1
-    }
-  }, [])
 
   useEffect(() => {
     if (inquiryType && starterMessage) {
@@ -77,23 +70,11 @@ export default function Contact() {
     setErrors(next)
     if (Object.keys(next).length > 0) return
 
-    const attempt = ++attemptRef.current
     setSending(true)
     setSubmitError(null)
-
-    /* FormSubmit's SMTP relay can take 3–5s to reply; keepalive guarantees the
-       browser finishes delivery in the background while we show confirmation
-       after 900ms, reverting only if the request actually fails. */
-    const fastTimer = window.setTimeout(() => {
-      if (attemptRef.current !== attempt) return
-      setSending(false)
-      setSent(true)
-    }, 900)
-
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(BRAND.email)}`, {
         method: 'POST',
-        keepalive: true,
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
@@ -113,19 +94,12 @@ export default function Contact() {
           _captcha: 'false',
         }),
       })
-      window.clearTimeout(fastTimer)
       const data = (await res.json()) as { success?: string | boolean; message?: string }
       if (!res.ok || (data.success !== true && data.success !== 'true')) {
         throw new Error(data.message || 'Could not send message.')
       }
-      if (attemptRef.current === attempt) {
-        setSending(false)
-        setSent(true)
-      }
+      setSent(true)
     } catch (err) {
-      window.clearTimeout(fastTimer)
-      if (attemptRef.current !== attempt) return
-      setSent(false)
       const msg = err instanceof Error ? err.message : ''
       if (/activat/i.test(msg)) {
         setSubmitError(
@@ -137,9 +111,7 @@ export default function Contact() {
         setSubmitError('Could not send directly right now. Please try again or use your mail app below.')
       }
     } finally {
-      if (attemptRef.current === attempt) {
-        setSending(false)
-      }
+      setSending(false)
     }
   }
 
