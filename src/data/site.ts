@@ -9,7 +9,7 @@ export const BRAND = {
   name: 'Ashish Kamal',
   owner: 'Ashish Kamal',
   tagline: 'Short-form cuts for people who post for a living — cut by Ashish himself, 24–48 hours after you send the clips.',
-  email: 'hello@ashishkamal.bond',
+  email: 'hello@ashishkamal.live',
   landline: '01507357075',
   instagram: 'https://www.instagram.com/ix.axh.25/',
   /* Fill this in with the channel URL once the channel's address is known —

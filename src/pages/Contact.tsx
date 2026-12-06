@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Check, Clock, Loader2, Mail, Phone, Send } from 'lucide-react'
-import { Reveal, revealDelay } from '@/components/Reveal'
+import { Reveal } from '@/components/Reveal'
 import { SiteFooter, SiteHeader } from '@/components/Shell'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -72,31 +72,74 @@ export default function Contact() {
 
     setSending(true)
     setSubmitError(null)
-    try {
-      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(BRAND.email)}`, {
+
+    const payload = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim() || '—',
+      social: form.social.trim() || '—',
+      service: service.name,
+      videosPerMonth: volumeLabel,
+      enquiryType: inquiryLabel,
+      message: form.message.trim(),
+    }
+
+    async function sendDirect() {
+      const res = await fetch(`https://formsubmit.co/ajax/${BRAND.email}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          _replyto: form.email.trim(),
-          phone: form.phone.trim() || '—',
-          social: form.social.trim() || '—',
-          service: service.name,
-          videosPerMonth: volumeLabel,
-          enquiryType: inquiryLabel,
-          message: form.message.trim(),
-          _subject: `Project enquiry from ${form.name.trim()} — ${service.name}`,
+          ...payload,
+          _replyto: payload.email,
+          _subject: `Project enquiry from ${payload.name} — ${payload.service}`,
           _template: 'table',
           _captcha: 'false',
         }),
       })
-      const data = (await res.json()) as { success?: string | boolean; message?: string }
+      const raw = await res.text()
+      let data: { success?: string | boolean; message?: string } = {}
+      try {
+        data = JSON.parse(raw) as { success?: string | boolean; message?: string }
+      } catch {
+        throw new Error('Mail service returned an unexpected response.')
+      }
       if (!res.ok || (data.success !== true && data.success !== 'true')) {
         throw new Error(data.message || 'Could not send message.')
+      }
+    }
+
+    try {
+      let delivered = false
+      try {
+        const apiRes = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        })
+        const raw = await apiRes.text()
+        const apiData = JSON.parse(raw) as {
+          success?: boolean
+          upstreamBlocked?: boolean
+          message?: string
+        }
+        if (apiRes.ok && apiData.success) {
+          delivered = true
+        } else if (!apiData.upstreamBlocked && apiData.message) {
+          throw new Error(apiData.message)
+        }
+      } catch (apiErr) {
+        // Re-throw explicit FormSubmit/validation errors (like activation needed),
+        // otherwise fall back to direct client submission (e.g. local Vite dev or upstream block).
+        if (apiErr instanceof Error && /activat|required|invalid/i.test(apiErr.message)) {
+          throw apiErr
+        }
+      }
+
+      if (!delivered) {
+        await sendDirect()
       }
       setSent(true)
     } catch (err) {
@@ -174,7 +217,7 @@ export default function Contact() {
             </dl>
           </Reveal>
 
-          <Reveal variant="fade" delay={revealDelay(1)}>
+          <Reveal variant="fade" immediate>
           <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-glass-border bg-card/90 p-5 shadow-[inset_0_1px_0_0_var(--glass-border-bright)] md:bg-glass md:backdrop-blur-xl md:backdrop-saturate-150 sm:p-8">
             <span aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-foreground/45 to-transparent" />
             {sent ? (

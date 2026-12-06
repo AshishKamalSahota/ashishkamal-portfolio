@@ -124,7 +124,7 @@ function Hero() {
           </Reveal>
 
           <Reveal immediate>
-            <h1 className="mt-7 text-balance font-display text-[var(--hero-mobile)] font-extrabold leading-[0.94] tracking-[-0.045em] sm:text-[var(--hero-size)]">
+            <h1 className="mt-7 text-balance font-display text-[length:var(--hero-mobile)] font-extrabold leading-[0.94] tracking-[-0.045em] sm:text-[length:var(--hero-size)]">
               Short-form video editing that actually{' '}
               <span className="bg-gradient-to-br from-[color-mix(in_oklch,var(--primary)_78%,white)] to-primary bg-clip-text text-transparent">
                 gets results
