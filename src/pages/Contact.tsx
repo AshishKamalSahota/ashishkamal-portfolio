@@ -72,19 +72,7 @@ export default function Contact() {
 
     setSending(true)
     setSubmitError(null)
-
-    const payload = {
-      name: form.name.trim(),
-      email: form.email.trim(),
-      phone: form.phone.trim() || '—',
-      social: form.social.trim() || '—',
-      service: service.name,
-      videosPerMonth: volumeLabel,
-      enquiryType: inquiryLabel,
-      message: form.message.trim(),
-    }
-
-    async function sendDirect() {
+    try {
       const res = await fetch(`https://formsubmit.co/ajax/${BRAND.email}`, {
         method: 'POST',
         headers: {
@@ -92,9 +80,16 @@ export default function Contact() {
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          ...payload,
-          _replyto: payload.email,
-          _subject: `Project enquiry from ${payload.name} — ${payload.service}`,
+          name: form.name.trim(),
+          email: form.email.trim(),
+          _replyto: form.email.trim(),
+          phone: form.phone.trim() || '—',
+          social: form.social.trim() || '—',
+          service: service.name,
+          videosPerMonth: volumeLabel,
+          enquiryType: inquiryLabel,
+          message: form.message.trim(),
+          _subject: `Project enquiry from ${form.name.trim()} — ${service.name}`,
           _template: 'table',
           _captcha: 'false',
         }),
@@ -108,38 +103,6 @@ export default function Contact() {
       }
       if (!res.ok || (data.success !== true && data.success !== 'true')) {
         throw new Error(data.message || 'Could not send message.')
-      }
-    }
-
-    try {
-      let delivered = false
-      try {
-        const apiRes = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(payload),
-        })
-        const raw = await apiRes.text()
-        const apiData = JSON.parse(raw) as {
-          success?: boolean
-          upstreamBlocked?: boolean
-          message?: string
-        }
-        if (apiRes.ok && apiData.success) {
-          delivered = true
-        } else if (!apiData.upstreamBlocked && apiData.message) {
-          throw new Error(apiData.message)
-        }
-      } catch (apiErr) {
-        // Re-throw explicit FormSubmit/validation errors (like activation needed),
-        // otherwise fall back to direct client submission (e.g. local Vite dev or upstream block).
-        if (apiErr instanceof Error && /activat|required|invalid/i.test(apiErr.message)) {
-          throw apiErr
-        }
-      }
-
-      if (!delivered) {
-        await sendDirect()
       }
       setSent(true)
     } catch (err) {
