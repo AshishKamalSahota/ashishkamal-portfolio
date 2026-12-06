@@ -35,7 +35,7 @@ export default function App() {
               <>
                 <Meta
                   title="Work — short-form edits by Ashish Kamal"
-                  description="Browse nine short-form video edits by Ashish Kamal, including creator reels and gaming intros. Preview the cuts and open each video on YouTube."
+                  description="Browse eight short-form video edits by Ashish Kamal, including creator reels and gaming intros. Preview the cuts and open each video on YouTube."
                 />
                 <Work />
               </>

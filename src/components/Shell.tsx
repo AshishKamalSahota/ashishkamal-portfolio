@@ -34,7 +34,7 @@ export function SiteHeader() {
       <div className="mx-auto max-w-[var(--content-width)]">
         <div
           className={cn(
-            'relative flex items-center justify-between gap-3 rounded-[var(--radius-pill)] border border-glass-border bg-glass px-3 py-2 backdrop-blur-2xl backdrop-saturate-150 sm:px-4',
+            'relative flex items-center justify-between gap-3 rounded-[var(--radius-pill)] border border-glass-border bg-popover/95 px-3 py-2 md:bg-glass md:backdrop-blur-2xl md:backdrop-saturate-150 sm:px-4',
             'shadow-[inset_0_1px_0_0_var(--glass-border-bright),0_18px_40px_-24px_oklch(0.08_0.02_50/0.9)]',
           )}
         >
@@ -88,7 +88,7 @@ export function SiteHeader() {
         <div
           id="mobile-menu"
           hidden={!open}
-          className="mt-2 overflow-hidden rounded-[var(--radius-panel)] border border-glass-border bg-popover/85 p-2 backdrop-blur-2xl md:hidden"
+          className="mt-2 overflow-hidden rounded-[var(--radius-panel)] border border-glass-border bg-popover/95 p-2 shadow-lg md:hidden"
         >
           <nav aria-label="Main, mobile" className="flex flex-col bg-transparent">
             {links.map((l) =>

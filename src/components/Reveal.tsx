@@ -24,13 +24,15 @@ type RevealProps = {
   as?: 'div' | 'li' | 'section' | 'span' | 'article'
   /** how much of the element must be visible before it plays */
   threshold?: number
+  /** render visible immediately on first paint (ideal for above-the-fold LCP) */
+  immediate?: boolean
 }
 
 const hidden: Record<NonNullable<RevealProps['variant']>, string> = {
-  rise: 'opacity-0 translate-y-10',
+  rise: 'opacity-0 translate-y-6 md:translate-y-10',
   fade: 'opacity-0',
-  scale: 'opacity-0 scale-[0.94]',
-  tilt: 'opacity-0 translate-y-8 [transform:perspective(1000px)_rotateX(9deg)]',
+  scale: 'opacity-0 scale-[0.96] md:scale-[0.94]',
+  tilt: 'opacity-0 translate-y-6 md:translate-y-8 md:[transform:perspective(1000px)_rotateX(9deg)]',
 }
 
 export function Reveal({
@@ -40,13 +42,14 @@ export function Reveal({
   delay = 0,
   as: Tag = 'div',
   threshold = 0.15,
+  immediate = false,
 }: RevealProps) {
   const ref = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       el.dataset.revealed = 'true'
       return
     }
@@ -62,18 +65,19 @@ export function Reveal({
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [threshold])
+  }, [threshold, immediate])
 
   return (
     <Tag
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ref={ref as any}
+      data-revealed={immediate ? 'true' : undefined}
       className={cn(
-        'transition-[opacity,transform] duration-[900ms] will-change-[opacity,transform]',
+        'transition-[opacity,transform] duration-[550ms] md:duration-[700ms]',
         'data-[revealed=true]:translate-y-0 data-[revealed=true]:scale-100 data-[revealed=true]:opacity-100',
-        'data-[revealed=true]:[transform:perspective(1000px)_rotateX(0deg)]',
+        variant === 'tilt' && 'data-[revealed=true]:md:[transform:perspective(1000px)_rotateX(0deg)]',
         'motion-reduce:transform-none motion-reduce:transition-none motion-reduce:opacity-100',
-        hidden[variant],
+        !immediate && hidden[variant],
         className,
       )}
       style={{ transitionTimingFunction: EASE, transitionDelay: `${delay}ms` }}

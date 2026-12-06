@@ -51,7 +51,7 @@ export function Glass({ className, children }: { className?: string; children: R
   return (
     <div
       className={cn(
-        'relative rounded-[var(--radius-panel)] border border-glass-border bg-glass backdrop-blur-xl',
+        'relative rounded-[var(--radius-panel)] border border-glass-border bg-card/85 md:bg-glass md:backdrop-blur-xl',
         'shadow-[inset_0_1px_0_0_var(--glass-border-bright),inset_0_-1px_0_0_oklch(1_0_0/0.04),var(--glass-lift)]',
         className,
       )}
@@ -75,8 +75,8 @@ export function GlassPill({ className, children }: { className?: string; childre
   return (
     <span
       className={cn(
-        'relative inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-glass-border bg-glass-strong px-3.5 py-1.5',
-        'backdrop-blur-xl backdrop-saturate-150',
+        'relative inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-glass-border bg-card/85 px-3.5 py-1.5',
+        'md:bg-glass-strong md:backdrop-blur-xl md:backdrop-saturate-150',
         'shadow-[inset_0_1px_0_0_var(--glass-border-bright)]',
         className,
       )}

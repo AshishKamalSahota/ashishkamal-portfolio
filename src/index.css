@@ -21,7 +21,6 @@
       color-mix(in oklch, var(--foreground) 3%, transparent) 0 1px,
       transparent 1px 96px
     );
-    background-attachment: fixed;
     color: var(--foreground);
     font-family: var(--font-body);
     font-size: var(--body-size);

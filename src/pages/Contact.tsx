@@ -175,7 +175,7 @@ export default function Contact() {
           </Reveal>
 
           <Reveal variant="fade" delay={revealDelay(1)}>
-          <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-glass-border bg-glass p-5 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_0_var(--glass-border-bright)] sm:p-8">
+          <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-glass-border bg-card/90 p-5 shadow-[inset_0_1px_0_0_var(--glass-border-bright)] md:bg-glass md:backdrop-blur-xl md:backdrop-saturate-150 sm:p-8">
             <span aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-foreground/45 to-transparent" />
             {sent ? (
               <div className="flex flex-col items-start">

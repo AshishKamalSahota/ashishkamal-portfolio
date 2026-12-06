@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils'
 const CARD_W = 244
 const CARD_H = 434
 const GAP = CARD_W * 0.9
-// Nine clips total in the reel.
+// Eight clips total in the reel.
 const carouselClips = clips
 const DRAG_THRESHOLD = 6
 const STEP_MS = 6000
@@ -36,6 +36,19 @@ function useReducedMotion() {
   return reduced
 }
 
+function useViewportLayout() {
+  const [layout, setLayout] = useState(() => {
+    if (typeof window === 'undefined') return { mobile: false, width: 1024 }
+    return { mobile: window.innerWidth < 640, width: window.innerWidth }
+  })
+  useEffect(() => {
+    const onResize = () => setLayout({ mobile: window.innerWidth < 640, width: window.innerWidth })
+    window.addEventListener('resize', onResize, { passive: true })
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return layout
+}
+
 export function Carousel() {
   const [pos, setPos] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -47,6 +60,7 @@ export function Carousel() {
   const [lightbox, setLightbox] = useState<Clip | null>(null)
   const [tickKey, setTickKey] = useState(0)
   const reduced = useReducedMotion()
+  const viewport = useViewportLayout()
 
   const start = useRef({ x: 0, y: 0, pos: 0, moved: 0, t: 0, captured: false, pointerId: -1 })
   const spring = useRef<number | null>(null)
@@ -61,14 +75,14 @@ export function Carousel() {
     (target: number, velocity = 0) => {
       if (spring.current) cancelAnimationFrame(spring.current)
       const from = posRef.current
-      if (reduced || from === target) {
-        setPos(target)
+      if (reduced || from === target || Math.abs(velocity) < 0.15) {
         setMotion(false)
+        setPos(target)
         return
       }
       const t0 = performance.now()
-      const dur = Math.min(1100, 560 + Math.abs(target - from) * 90)
-      const kick = Math.max(-0.6, Math.min(0.6, velocity * 0.06))
+      const dur = Math.min(900, 480 + Math.abs(target - from) * 80)
+      const kick = Math.max(-0.5, Math.min(0.5, velocity * 0.05))
       setMotion(true)
       const tick = (now: number) => {
         const t = Math.min(1, (now - t0) / dur)
@@ -199,7 +213,7 @@ export function Carousel() {
       {/* a lamp behind the wall: the glass has something warm to refract */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[30rem] w-[74rem] max-w-[160vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[image:var(--glass-caustic)] blur-3xl [animation:drift_22s_ease-in-out_infinite] motion-reduce:animate-none"
+        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[32rem] w-[44rem] -translate-x-1/2 -translate-y-1/2 bg-[image:var(--glass-caustic)] sm:w-[74rem] md:blur-3xl md:[animation:drift_22s_ease-in-out_infinite] motion-reduce:animate-none"
       />
 
       <div
@@ -218,35 +232,35 @@ export function Carousel() {
         onFocus={(e) => { if (e.target.matches(':focus-visible')) setPaused(true) }}
         onBlur={() => { if (!hoverPaused.current && !document.hidden) setPaused(false) }}
         className={cn(
-          'relative flex h-[clamp(340px,112vw,500px)] touch-pan-y select-none items-center overflow-hidden [perspective:1100px] [perspective-origin:50%_42%] sm:h-[clamp(360px,72vw,500px)] sm:overflow-visible sm:[perspective:1600px]',
+          'relative flex h-[460px] touch-pan-y select-none items-center overflow-hidden [perspective:1100px] [perspective-origin:50%_42%] sm:h-[clamp(360px,72vw,500px)] sm:overflow-visible sm:[perspective:1600px]',
           dragging ? 'cursor-grabbing' : 'cursor-grab',
         )}
       >
         {/* the floor: a reflected glow under the wall, so the cards sit on something */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-[18%] bottom-6 h-10 rounded-[50%] bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_26%,transparent),transparent)] blur-2xl"
+          className="pointer-events-none absolute inset-x-[18%] bottom-6 h-10 rounded-[50%] bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_26%,transparent),transparent)] md:blur-2xl"
         />
 
         {carouselClips.map((clip, i) => {
           const d = offsetOf(i)
           const ad = Math.abs(d)
-          if (ad > 2.7) return null
+          const mobile = viewport.mobile
+          if (ad > (mobile ? 1.8 : 2.7)) return null
 
           /* the arc: rotate about the card's inner edge, recede in Z, dim out */
           const dir = Math.sign(d)
           const rotY = Math.max(-58, Math.min(58, -d * 28))
           const scale = Math.max(0.6, 1 - ad * 0.16)
           const opacity = ad > 2.4 ? 0 : Math.max(0.22, 1 - ad * 0.34)
-          const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches
-          const cardWidth = mobile ? Math.min(CARD_W, window.innerWidth * 0.72) : CARD_W
+          const cardWidth = mobile ? Math.min(CARD_W, viewport.width * 0.72) : CARD_W
           const cardHeight = mobile ? cardWidth * (CARD_H / CARD_W) : CARD_H
           const spacing = mobile ? cardWidth * 0.78 : GAP
           const x = d * spacing
           const z = mobile ? -ad * 75 : -ad * 190
           const y = ad * 16
           const isActive = ad < 0.5
-          const near = ad < 1.7
+          const near = ad < 1.2
 
           return (
             <button
@@ -267,9 +281,9 @@ export function Carousel() {
                 transform: `translate3d(calc(-50% + ${x}px), calc(-50% + ${y}px), ${z}px) rotateY(${rotY}deg) scale(${scale})`,
                 opacity,
                 zIndex: 30 - Math.round(ad * 4),
-                transition: dragging ? 'none' : 'transform 780ms var(--ease-spring), opacity 620ms var(--ease-spring)',
+                transition: dragging || motion ? 'none' : 'transform 780ms var(--ease-spring), opacity 620ms var(--ease-spring)',
               }}
-              className="group absolute left-1/2 top-1/2 will-change-transform"
+              className="group absolute left-1/2 top-1/2"
             >
               {/* the glass frame: rim, specular, then the frame inside it */}
               <span
@@ -282,7 +296,7 @@ export function Carousel() {
               <span
                 className={cn(
                   'absolute inset-px block overflow-hidden rounded-[21px] bg-card',
-                  'shadow-[0_50px_70px_-32px_oklch(0.08_0.02_45/0.95)]',
+                  'shadow-lg md:shadow-[0_50px_70px_-32px_oklch(0.08_0.02_45/0.95)]',
                   isActive ? 'ring-1 ring-inset ring-glass-border-bright' : '',
                 )}
               >
@@ -295,15 +309,15 @@ export function Carousel() {
                   decoding="async"
                   draggable={false}
                   className={cn(
-                    'absolute inset-0 size-full object-contain transition-[filter,transform] duration-700 ease-[var(--ease-spring)]',
-                    isActive ? 'brightness-105' : 'brightness-[0.62] saturate-[0.85]',
-                    isActive && !dragging && 'group-hover:scale-[1.03]',
+                    'absolute inset-0 size-full object-contain transition-opacity duration-500 ease-[var(--ease-spring)] md:transition-[filter,transform] md:duration-700',
+                    isActive ? 'opacity-100 md:brightness-105' : 'opacity-65 md:opacity-100 md:brightness-[0.62] md:saturate-[0.85]',
+                    isActive && !dragging && 'md:group-hover:scale-[1.03]',
                   )}
                 />
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-scrim" />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-specular opacity-70 mix-blend-overlay"
+                  className="pointer-events-none absolute inset-0 hidden bg-specular opacity-70 mix-blend-overlay md:block"
                 />
                 {/* the reflection along the bottom edge */}
                 <span
@@ -312,12 +326,12 @@ export function Carousel() {
                 />
 
                 <span className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between">
-                  <span className="rounded-full border border-glass-border bg-glass-sheen px-2 py-1 font-label text-[0.625rem] uppercase tracking-[0.14em] text-foreground backdrop-blur-md">
+                  <span className="rounded-full border border-glass-border bg-card/85 px-2 py-1 font-label text-[0.625rem] uppercase tracking-[0.14em] text-foreground md:bg-glass-sheen md:backdrop-blur-md">
                     {clip.platform}
                   </span>
                   <span
                     className={cn(
-                      'grid size-8 place-items-center rounded-full border border-glass-border-bright bg-glass-strong text-foreground backdrop-blur-md transition-all duration-500 ease-[var(--ease-spring)]',
+                      'grid size-8 place-items-center rounded-full border border-glass-border-bright bg-card/85 text-foreground transition-all duration-500 ease-[var(--ease-spring)] md:bg-glass-strong md:backdrop-blur-md',
                       isActive ? 'opacity-100' : 'scale-75 opacity-0',
                     )}
                   >
@@ -325,7 +339,7 @@ export function Carousel() {
                   </span>
                 </span>
 
-                <span className="absolute inset-x-3 bottom-3 block rounded-[0.9rem] border border-glass-border-deep bg-glass-sheen px-3 py-2 text-left backdrop-blur-xl">
+                <span className="absolute inset-x-3 bottom-3 block rounded-[0.9rem] border border-glass-border-deep bg-card/90 px-3 py-2 text-left md:bg-glass-sheen md:backdrop-blur-xl">
                   <span className="block text-[0.8125rem] font-semibold leading-tight text-foreground">{clip.title}</span>
                   <span className="mt-0.5 flex items-center justify-between gap-2 text-[0.6875rem] text-glass-ink">
                     <span className="truncate">{clip.creator}</span>
@@ -365,7 +379,7 @@ export function Carousel() {
       </div>
 
       {/* the rail: a scrub bar, the count, and the two step buttons */}
-      <div className="mt-7 flex items-center justify-center gap-4 sm:gap-6">
+      <div className="mt-7 flex items-center justify-center gap-4 px-gutter sm:gap-6 sm:px-0">
         <button
           type="button"
           onClick={() => {
@@ -373,7 +387,7 @@ export function Carousel() {
             setTickKey((k) => k + 1)
           }}
           aria-label="Previous clip"
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-glass-border bg-glass-strong text-foreground backdrop-blur-xl transition-all duration-300 ease-[var(--ease-spring)] hover:-translate-x-0.5 hover:border-glass-border-bright hover:bg-foreground hover:text-background"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-glass-border bg-card/90 text-foreground transition-all duration-300 ease-[var(--ease-spring)] hover:-translate-x-0.5 hover:border-glass-border-bright hover:bg-foreground hover:text-background md:bg-glass-strong md:backdrop-blur-xl"
         >
           <ChevronLeft className="size-4" strokeWidth={1.5} aria-hidden="true" />
         </button>
@@ -413,13 +427,13 @@ export function Carousel() {
             setTickKey((k) => k + 1)
           }}
           aria-label="Next clip"
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-glass-border bg-glass-strong text-foreground backdrop-blur-xl transition-all duration-300 ease-[var(--ease-spring)] hover:translate-x-0.5 hover:border-glass-border-bright hover:bg-foreground hover:text-background"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-glass-border bg-card/90 text-foreground transition-all duration-300 ease-[var(--ease-spring)] hover:translate-x-0.5 hover:border-glass-border-bright hover:bg-foreground hover:text-background md:bg-glass-strong md:backdrop-blur-xl"
         >
           <ChevronRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
 
-      <p className="mt-4 text-center font-label text-[0.625rem] uppercase tracking-[0.2em] text-glass-ink">
+      <p className="mt-4 px-gutter text-center font-label text-[0.625rem] uppercase tracking-[0.2em] text-glass-ink sm:px-0">
         <span className="tabular-nums text-foreground">{String(active + 1).padStart(2, '0')}</span>
         {' / '}
         {String(n).padStart(2, '0')} · {motion || dragging ? 'in motion' : 'drag to browse'}

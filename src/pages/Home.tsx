@@ -49,7 +49,7 @@ function GhostCta({ to, children }: { to: string; children: React.ReactNode }) {
   return (
     <Link
       to={to}
-      className="group relative inline-flex h-13 min-h-[3.25rem] items-center gap-2 overflow-hidden rounded-[var(--radius-pill)] border border-glass-border bg-glass-strong px-6 text-[0.9375rem] font-medium text-foreground backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:border-glass-border-bright hover:bg-foreground/12"
+      className="group relative inline-flex h-13 min-h-[3.25rem] items-center gap-2 overflow-hidden rounded-[var(--radius-pill)] border border-glass-border bg-card/85 px-6 text-[0.9375rem] font-medium text-foreground transition-all duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:border-glass-border-bright hover:bg-foreground/12 md:bg-glass-strong md:backdrop-blur-xl md:backdrop-saturate-150"
     >
       <span
         aria-hidden="true"
@@ -113,7 +113,7 @@ function Hero() {
 
       <div className="mx-auto max-w-[var(--content-width)] px-gutter">
         <div className="mx-auto max-w-[46rem] text-center">
-          <Reveal variant="fade">
+          <Reveal variant="fade" immediate>
             <GlassPill className="text-xs text-foreground">
               <span className="relative flex size-1.5">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-70 motion-reduce:hidden" />
@@ -123,7 +123,7 @@ function Hero() {
             </GlassPill>
           </Reveal>
 
-          <Reveal delay={80}>
+          <Reveal immediate>
             <h1 className="mt-7 text-balance font-display text-[var(--hero-mobile)] font-extrabold leading-[0.94] tracking-[-0.045em] sm:text-[var(--hero-size)]">
               Short-form video editing that actually{' '}
               <span className="bg-gradient-to-br from-[color-mix(in_oklch,var(--primary)_78%,white)] to-primary bg-clip-text text-transparent">
@@ -132,14 +132,14 @@ function Hero() {
             </h1>
           </Reveal>
 
-          <Reveal delay={160}>
+          <Reveal immediate>
             <p className="mx-auto mt-6 max-w-[38rem] text-[0.9375rem] leading-relaxed text-muted-foreground sm:text-base">
                I turn your raw clips into Reels, TikToks and Shorts built to hold attention — hooks, pacing and captions
                by hand, back in 24–48 hours.
             </p>
           </Reveal>
 
-          <Reveal delay={240}>
+          <Reveal immediate>
             <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               <PrimaryCta to="/contact">Start a Project</PrimaryCta>
               <GhostCta to="/work">See the Work</GhostCta>
@@ -147,12 +147,12 @@ function Hero() {
           </Reveal>
         </div>
 
-        <div className="relative mt-12 sm:mt-14">
+        <div className="relative -mx-gutter mt-12 sm:mx-0 sm:mt-14">
           <Carousel />
         </div>
 
         <Reveal variant="fade" delay={120}>
-          <ul className="mx-auto mt-10 flex max-w-[52rem] flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-[var(--radius-pill)] border border-glass-border bg-glass px-4 py-2.5 text-sm text-foreground backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_0_var(--glass-border-bright)] sm:gap-x-4 sm:px-6">
+          <ul className="mx-auto mt-10 flex max-w-[52rem] flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-[var(--radius-pill)] border border-glass-border bg-card/85 px-4 py-2.5 text-sm text-foreground md:bg-glass md:backdrop-blur-xl md:backdrop-saturate-150 shadow-[inset_0_1px_0_0_var(--glass-border-bright)] sm:gap-x-4 sm:px-6">
             {[
               { Icon: Scissors, label: 'Short Video Editing' },
               { Icon: Target, label: 'Content Strategy' },
@@ -391,7 +391,7 @@ function WhatWeDo() {
     <section id="services" className="relative overflow-hidden px-gutter py-section">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-1/4 -z-10 h-96 bg-[radial-gradient(50%_50%_at_20%_50%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent)] blur-2xl"
+        className="pointer-events-none absolute inset-x-0 top-1/4 -z-10 h-96 bg-[radial-gradient(50%_50%_at_20%_50%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent)] md:blur-2xl"
       />
       <div className="mx-auto max-w-[var(--content-width)]">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -448,7 +448,7 @@ function Benefits() {
           <Glass className="relative overflow-hidden p-6 sm:p-10 lg:p-14">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -top-24 size-[28rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_38%,transparent),transparent)] blur-2xl"
+              className="pointer-events-none absolute -right-24 -top-24 size-[28rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_38%,transparent),transparent)] md:blur-2xl"
             />
             <div className="relative grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
               <div>
@@ -773,7 +773,7 @@ function FinalCta() {
           <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-primary/35 bg-[linear-gradient(140deg,color-mix(in_oklch,var(--primary)_36%,var(--background)),var(--background)_60%)] px-6 py-14 text-center sm:px-12 sm:py-20">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-0 size-[36rem] max-w-[120vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_50%,transparent),transparent)] blur-3xl"
+              className="pointer-events-none absolute left-1/2 top-0 size-[36rem] max-w-[120vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_50%,transparent),transparent)] md:blur-3xl"
             />
             <div className="relative">
               <h2 className="mx-auto max-w-[22ch] font-display text-[clamp(2rem,5vw,3.75rem)] font-extrabold leading-[0.98] tracking-[-0.045em]">
@@ -786,7 +786,7 @@ function FinalCta() {
                 <PrimaryCta to="/contact">Start a Project</PrimaryCta>
                 <a
                   href={`mailto:${BRAND.email}`}
-                  className="inline-flex min-h-[3.25rem] items-center justify-center rounded-[var(--radius-pill)] border border-glass-border bg-glass-strong px-6 text-[0.9375rem] font-medium text-foreground backdrop-blur-xl transition-colors hover:border-glass-border-bright"
+                  className="inline-flex min-h-[3.25rem] items-center justify-center rounded-[var(--radius-pill)] border border-glass-border bg-card/85 px-6 text-[0.9375rem] font-medium text-foreground transition-colors hover:border-glass-border-bright md:bg-glass-strong md:backdrop-blur-xl"
                 >
                   {BRAND.email}
                 </a>
