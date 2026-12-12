@@ -10,7 +10,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { BRAND, services } from '@/data/site'
 
 /* The enquiry form validates and submits directly to Ashish's inbox via
-   FormSubmit, with a fallback mailto link if the network request fails. */
+   Web3Forms, with a fallback mailto link if the network request fails. */
+
+const WEB3FORMS_ACCESS_KEY = '49b20f07-6979-4b4b-b029-429b2650d1cd'
 
 type Errors = Partial<Record<'name' | 'email' | 'message', string>>
 
@@ -73,45 +75,42 @@ export default function Contact() {
     setSending(true)
     setSubmitError(null)
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${BRAND.email}`, {
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `Project enquiry from ${form.name.trim()} — ${service.name}`,
+          from_name: form.name.trim(),
+          replyto: form.email.trim(),
           name: form.name.trim(),
           email: form.email.trim(),
-          _replyto: form.email.trim(),
           phone: form.phone.trim() || '—',
           social: form.social.trim() || '—',
           service: service.name,
-          videosPerMonth: volumeLabel,
-          enquiryType: inquiryLabel,
+          videos_per_month: volumeLabel,
+          enquiry_type: inquiryLabel,
           message: form.message.trim(),
-          _subject: `Project enquiry from ${form.name.trim()} — ${service.name}`,
-          _template: 'table',
-          _captcha: 'false',
+          botcheck: false,
         }),
       })
       const raw = await res.text()
-      let data: { success?: string | boolean; message?: string } = {}
+      let data: { success?: boolean; message?: string } = {}
       try {
-        data = JSON.parse(raw) as { success?: string | boolean; message?: string }
+        data = JSON.parse(raw) as { success?: boolean; message?: string }
       } catch {
         throw new Error('Mail service returned an unexpected response.')
       }
-      if (!res.ok || (data.success !== true && data.success !== 'true')) {
+      if (!res.ok || !data.success) {
         throw new Error(data.message || 'Could not send message.')
       }
       setSent(true)
     } catch (err) {
       const msg = err instanceof Error ? err.message : ''
-      if (/activat/i.test(msg)) {
-        setSubmitError(
-          `One-time setup: An activation email was sent to ${BRAND.email}. Click "Activate Form" in your inbox, then try again.`,
-        )
-      } else if (msg) {
+      if (msg) {
         setSubmitError(`${msg} You can also send it using your mail app below.`)
       } else {
         setSubmitError('Could not send directly right now. Please try again or use your mail app below.')
