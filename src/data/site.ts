@@ -10,8 +10,12 @@ export const BRAND = {
   owner: 'Ashish Kamal',
   tagline: 'Short-form cuts for people who post for a living — cut by Ashish himself, 24–48 hours after you send the clips.',
   email: 'hello@ashishkamal.live',
-  landline: '01507357075',
+  landline: '+91 01507357075',
+  landlineHref: '+911507357075',
   instagram: 'https://www.instagram.com/ix.axh.25/',
+  /* Optional WhatsApp number in international digits only (e.g. '919876543210').
+     When filled in, WhatsApp quick-chat buttons appear automatically. */
+  whatsapp: '',
   /* Fill this in with the channel URL once the channel's address is known —
      left as the bare host it only sent visitors to YouTube's home page. */
   youtube: '',
@@ -46,17 +50,31 @@ export type Clip = {
 export const clips: Clip[] = [
   {
     slug: 'cinematic-edit',
-    title: 'Cinematic Edit',
+    title: 'INTERCUT — Meet the Crew',
     platform: 'Reels',
     poster: '/images/card-clip-09.jpg',
-    alt: 'Ashish sitting cross-legged on a sofa in a striped shirt and green sneakers, opening a notebook under warm studio lighting',
+    alt: 'Crew member sitting cross-legged on a sofa in a striped shirt and green sneakers, opening a notebook under warm studio lighting',
     width: 1024,
     height: 1024,
-    caption: '1:1 Reel, cut for the feed',
-    format: '1:1',
+    caption: 'Vertical Short, cut for the feed',
+    format: '9:16',
     creator: 'Clip 01',
-    embed: 'hDz-npKemfQ',
-    link: 'https://youtube.com/shorts/hDz-npKemfQ',
+    embed: '_zLL1DFbFaE',
+    link: 'https://youtube.com/shorts/_zLL1DFbFaE',
+  },
+  {
+    slug: 'intercut-behind-the-scenes',
+    title: 'INTERCUT — Behind the Scenes',
+    platform: 'YouTube',
+    poster: '/images/intercut-bts-thumbnail.webp',
+    alt: 'A 3x3 behind-the-scenes collage from an Intercut Studios shoot labelled UNSEEN INTERCUT PROCESS, showing crew members filming with cameras, a clapperboard, a ukulele, and night street shots',
+    width: 1920,
+    height: 1080,
+    caption: 'Behind the scenes with the Intercut crew',
+    format: '16:9',
+    creator: 'Clip 02',
+    embed: '8iga15maoPY',
+    link: 'https://youtu.be/8iga15maoPY',
   },
   {
     slug: 'talking-head-2',
@@ -68,7 +86,7 @@ export const clips: Clip[] = [
     height: 562,
     caption: 'One take, kept moving',
     format: '9:16',
-    creator: 'Clip 02',
+    creator: 'Clip 03',
     embed: 'dD5yf9xZlkI',
     link: 'https://www.youtube.com/watch?v=dD5yf9xZlkI',
   },
@@ -82,7 +100,7 @@ export const clips: Clip[] = [
     height: 1080,
     caption: 'Gaming video intro edit',
     format: '16:9',
-    creator: 'Clip 03',
+    creator: 'Clip 04',
     embed: 'Ainfjfkhlb0',
     link: 'https://www.youtube.com/watch?v=Ainfjfkhlb0',
   },
@@ -96,7 +114,7 @@ export const clips: Clip[] = [
     height: 570,
     caption: 'Edited beside raw, timeline and all',
     format: '9:16',
-    creator: 'Clip 04',
+    creator: 'Clip 05',
     embed: 'T5s9Sh0WcOM',
     link: 'https://www.youtube.com/watch?v=T5s9Sh0WcOM',
   },
@@ -110,7 +128,7 @@ export const clips: Clip[] = [
     height: 568,
     caption: 'Title card on the first beat',
     format: '9:16',
-    creator: 'Clip 05',
+    creator: 'Clip 06',
     embed: 'LNtEzclAoNI',
     link: 'https://www.youtube.com/watch?v=LNtEzclAoNI',
   },
@@ -124,7 +142,7 @@ export const clips: Clip[] = [
     height: 720,
     caption: 'Shot vertical, cut for the long watch',
     format: '16:9',
-    creator: 'Clip 06',
+    creator: 'Clip 07',
     embed: 'TTvIX0M-uFQ',
     link: 'https://www.youtube.com/watch?v=TTvIX0M-uFQ',
   },
@@ -138,7 +156,7 @@ export const clips: Clip[] = [
     height: 570,
     caption: 'Raw footage, edited into a gaming short',
     format: '9:16',
-    creator: 'Clip 07',
+    creator: 'Clip 08',
     embed: '89y8ZcP8gSA',
     link: 'https://www.youtube.com/watch?v=89y8ZcP8gSA',
   },
@@ -152,7 +170,7 @@ export const clips: Clip[] = [
     height: 1920,
     caption: 'Raw footage, reworked into a gaming intro',
     format: '9:16',
-    creator: 'Clip 08',
+    creator: 'Clip 09',
     embed: 'FSDWx2ua96o',
     link: 'https://www.youtube.com/watch?v=FSDWx2ua96o',
   },
@@ -185,7 +203,7 @@ export const plans = [
     price: '—',
     cadence: 'per month',
     summary: 'One long recording, turned into a week of vertical posts.',
-    features: ['4 short-form edits a month', '48-hour turnaround', '1 revision round per video', 'Captions burned in', 'One ratio: 9:16'],
+    features: ['4 short-form edits a month', '48-hour turnaround', '1 revision round per video', 'Captions burned in', 'Any aspect ratio or format'],
     featured: false,
   },
   {
@@ -193,7 +211,7 @@ export const plans = [
     price: '—',
     cadence: 'per month',
     summary: 'The most common place to start once you post weekly.',
-    features: ['12 short-form edits a month', '24-hour turnaround', '2 revision rounds per video', 'Hook options, three per post', '9:16 and 1:1 exports', 'A shared project board'],
+    features: ['12 short-form edits a month', '24-hour turnaround', '2 revision rounds per video', 'Hook options, three per post', 'Exports in any ratio or format', 'A shared project board'],
     featured: true,
   },
   {
@@ -203,5 +221,54 @@ export const plans = [
     summary: 'Several accounts, or a daily posting rhythm.',
       features: ['24 short-form edits a month', 'Same-day rush available', 'Unlimited small revisions', 'Separate folder per account', 'Content calendar planning', 'I cut every video myself'],
     featured: false,
+  },
+]
+
+export const editingTools = [
+  'Adobe Premiere Pro',
+  'After Effects',
+  'Color Grading',
+  'Sound Design',
+  'Hand-timed Captions',
+  'Any Ratio / Format',
+]
+
+export type Testimonial = {
+  quote: string
+  author: string
+  role: string
+}
+
+/* Add real client quotes here when ready; the Testimonials section stays hidden while empty. */
+export const testimonials: Testimonial[] = []
+
+export const faqs = [
+  {
+    q: 'How do I send you raw footage?',
+    a: 'Share a Google Drive, Dropbox, or WeTransfer folder with the raw clips, any references you like, and your deadline. Once we agree on the edit, I pull everything from that link and upload the finished cut back to the same folder or a review link.',
+  },
+  {
+    q: 'What aspect ratios and video formats do you edit?',
+    a: 'Any aspect ratio and any format — vertical, square, widescreen, ultrawide, or custom specs tailored to the platform or screen you are posting on.',
+  },
+  {
+    q: 'How fast is turnaround?',
+    a: 'Standard turnaround is 24–48 hours for single cuts. Monthly slots keep a dedicated slot open for faster turnaround once we get into a rhythm.',
+  },
+  {
+    q: 'How many revision rounds are included?',
+    a: 'Single video edits include 1 revision round, and monthly slots include 2 revision rounds per video so pacing, text, and audio land exactly how you want them.',
+  },
+  {
+    q: 'Do you edit every video yourself?',
+    a: 'Yes. There is no middle layer or outsourcing — the person you message on WhatsApp, Instagram, or email is the same editor cutting your footage.',
+  },
+  {
+    q: 'How do payments and pricing work?',
+    a: 'Send a quick note with how much footage you have, the format, and how often you post. I confirm the exact quote and invoice details directly in the reply before any work starts.',
+  },
+  {
+    q: 'Do you add captions, music, and sound effects?',
+    a: 'Yes — hand-timed captions, pacing cuts, sound design, and music matching are part of the edit. Let me know if you prefer a specific track or platform-native audio.',
   },
 ]

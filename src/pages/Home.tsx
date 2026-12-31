@@ -3,24 +3,32 @@ import { Link } from 'react-router'
 import {
   ArrowRight,
   ArrowUpRight,
+  Award,
+  Building2,
+  Clapperboard,
   Diamond,
   LineChart,
   History,
+  MessageCircle,
+  Quote,
   Scissors,
   Send,
   Target,
   Timer,
   TrendingUp,
   Upload,
+  Wrench,
 } from 'lucide-react'
 import { Carousel } from '@/components/Carousel'
+import { CopyEmailButton } from '@/components/CopyEmailButton'
 import { InstagramMark } from '@/components/icons/InstagramMark'
 import { TikTokMark } from '@/components/icons/TikTokMark'
 import { YouTubeShortsMark } from '@/components/icons/YouTubeShortsMark'
 import { Glass, GlassPill } from '@/components/Glass'
 import { Reveal, revealDelay } from '@/components/Reveal'
 import { SiteFooter, SiteHeader } from '@/components/Shell'
-import { BRAND, services } from '@/data/site'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import { BRAND, editingTools, faqs, services, testimonials } from '@/data/site'
 import { cn } from '@/lib/utils'
 
 /* ---------------------------------------------------------------- primitives */
@@ -178,7 +186,7 @@ function Hero() {
 const strip = [
   'Hook in the first 0:01',
   'Captions burned in',
-  '9:16 · 1:1 · 16:9',
+  'Any aspect ratio · Any format',
   'Beat-matched cuts',
   '24–48 hour turnaround',
   'Three hook options',
@@ -204,6 +212,129 @@ function Strip() {
         ))}
       </div>
     </div>
+  )
+}
+
+/* ---------------------------------------------------------------- 1b · worked with */
+
+const experienceGroups = [
+  {
+    category: 'Creator & Studio',
+    Icon: Clapperboard,
+    items: [
+      { name: 'Khushal Sky', detail: '100K+ followers on Instagram' },
+      { name: 'Intercut Studios', detail: 'Production studio' },
+    ],
+  },
+  {
+    category: 'Agencies',
+    Icon: Building2,
+    items: [
+      { name: 'Grey Slate Entertainment', detail: 'Agency' },
+      { name: 'Second State Agency', detail: 'Agency' },
+    ],
+  },
+  {
+    category: 'Brands',
+    Icon: Award,
+    items: [
+      { name: 'AJIO', detail: 'Brand' },
+      { name: 'Rizvol', detail: 'Brand' },
+    ],
+  },
+]
+
+const clientWordmarks = [
+  'KHUSHAL SKY',
+  'INTERCUT STUDIOS',
+  'GREY SLATE',
+  'SECOND STATE',
+  'AJIO',
+  'RIZVOL',
+]
+
+function WorkedWith() {
+  return (
+    <section aria-labelledby="worked-with-heading" className="relative px-gutter pt-section pb-6">
+      <div className="mx-auto max-w-[var(--content-width)]">
+        <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-[36rem]">
+            <p className="font-label text-xs uppercase tracking-[0.18em] text-primary">Worked with</p>
+            <h2
+              id="worked-with-heading"
+              className="mt-4 font-display text-[clamp(1.85rem,4vw,3rem)] font-extrabold leading-[1.03] tracking-[-0.04em]"
+            >
+              Creators, studios, agencies &amp; brands
+            </h2>
+          </div>
+          <p className="max-w-[36ch] text-sm text-muted-foreground">
+            From a 100K+ Instagram creator and a production studio to two agencies and brands.
+          </p>
+        </Reveal>
+
+        {/* Monochrome wordmark strip */}
+        <Reveal variant="fade" delay={80}>
+          <ul
+            aria-label="Client wordmarks"
+            className="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-y border-border/60 py-5"
+          >
+            {clientWordmarks.map((name) => (
+              <li
+                key={name}
+                className="font-display text-sm font-extrabold tracking-[0.06em] text-foreground/65 transition-colors hover:text-foreground sm:text-base"
+              >
+                {name}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+
+        <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-5">
+          {experienceGroups.map(({ category, Icon, items }, i) => (
+            <Reveal key={category} variant="tilt" delay={revealDelay(i)}>
+              <Glass className="flex h-full flex-col overflow-hidden p-5 transition-transform duration-500 ease-[var(--ease-spring)] hover:-translate-y-1 sm:p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-label text-[0.6875rem] uppercase tracking-[0.16em] text-primary">
+                    {category}
+                  </span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full border border-glass-border bg-glass-strong text-primary">
+                    <Icon className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                  </span>
+                </div>
+                <ul className="mt-5 flex flex-1 flex-col divide-y divide-border/70 border-t border-border/70">
+                  {items.map((item) => (
+                    <li key={item.name} className="flex flex-col gap-1 py-4 last:pb-0">
+                      <span className="font-display text-lg font-bold leading-tight tracking-[-0.025em] text-foreground">
+                        {item.name}
+                      </span>
+                      <span className="text-xs text-muted-foreground">{item.detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Glass>
+            </Reveal>
+          ))}
+        </div>
+
+        {/* Renders automatically once real client quotes are added to `testimonials` in src/data/site.ts */}
+        {testimonials.length > 0 && (
+          <div className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
+            {testimonials.map((t, i) => (
+              <Reveal key={t.author} variant="fade" delay={revealDelay(i)}>
+                <Glass className="flex h-full flex-col p-5 sm:p-6">
+                  <Quote className="size-5 text-primary/75" strokeWidth={1.5} aria-hidden="true" />
+                  <p className="mt-4 text-sm leading-relaxed text-foreground">“{t.quote}”</p>
+                  <div className="mt-auto pt-5 border-t border-border/60">
+                    <p className="text-sm font-semibold text-foreground">{t.author}</p>
+                    <p className="text-xs text-muted-foreground">{t.role}</p>
+                  </div>
+                </Glass>
+              </Reveal>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
   )
 }
 
@@ -437,7 +568,7 @@ function WhatWeDo() {
 const benefits = [
   { Icon: Timer, title: 'Fast delivery', body: 'Edited and delivered in 24–48 hours, every time.' },
   { Icon: LineChart, title: 'Built for growth', body: 'Every edit is engineered for hooks, retention and platform reach.' },
-  { Icon: History, title: 'Proof, not a pitch', body: 'I learned this on client work at Khushal Sky and Grey Slate Entertainments before going out on my own.' },
+  { Icon: History, title: 'Proof, not a pitch', body: 'I’ve cut work for Khushal Sky (100K+ on Instagram), Intercut Studios, Grey Slate Entertainment, Second State Agency, and brands like AJIO and Rizvol.' },
 ]
 
 function Benefits() {
@@ -476,6 +607,66 @@ function Benefits() {
                   </Reveal>
                 ))}
               </ul>
+            </div>
+          </Glass>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+/* ---------------------------------------------------------------- 5b · about */
+
+function AboutAshish() {
+  return (
+    <section id="about" aria-labelledby="about-heading" className="relative px-gutter py-section">
+      <div className="mx-auto max-w-[var(--content-width)]">
+        <Reveal variant="fade">
+          <Glass className="overflow-hidden p-5 sm:p-8 lg:p-10">
+            <div className="grid items-center gap-8 md:grid-cols-[0.82fr_1.18fr] lg:gap-12">
+              <div className="relative mx-auto w-full max-w-[26rem] overflow-hidden rounded-[calc(var(--radius-panel)-6px)] border border-glass-border bg-background md:max-w-none">
+                <img
+                  src="/images/ashish-portrait.jpg"
+                  alt="Ashish Kamal standing on desert dunes at sunset"
+                  width={1024}
+                  height={1024}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-square w-full object-cover object-center"
+                />
+              </div>
+              <div>
+                <p className="font-label text-xs uppercase tracking-[0.18em] text-primary">About</p>
+                <h2
+                  id="about-heading"
+                  className="mt-4 font-display text-[clamp(1.9rem,4.2vw,3.1rem)] font-extrabold leading-[1.02] tracking-[-0.04em]"
+                >
+                  Hi, I’m {BRAND.owner}
+                </h2>
+                <p className="mt-5 max-w-[52ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  I’m a solo video editor who cuts every frame myself — no account managers, no agency handoffs. From
+                  creator reels for Khushal Sky (100K+ on Instagram) and shoots with Intercut Studios to work for Grey
+                  Slate Entertainment, Second State Agency, AJIO, and Rizvol, I focus on hooks, clean pacing, sound, and
+                  cuts built to hold attention in any ratio or format.
+                </p>
+
+                <div className="mt-7 border-t border-border/70 pt-6">
+                  <p className="inline-flex items-center gap-2 font-label text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground">
+                    <Wrench className="size-3.5 text-primary" strokeWidth={1.5} aria-hidden="true" />
+                    Tools &amp; craft
+                  </p>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {editingTools.map((tool) => (
+                      <li
+                        key={tool}
+                        className="rounded-full border border-glass-border bg-glass-strong px-3.5 py-1.5 text-xs font-medium text-foreground"
+                      >
+                        {tool}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </div>
           </Glass>
         </Reveal>
@@ -667,7 +858,7 @@ const rates = [
     unit: 'one invoice per video',
     summary: 'For a single launch, a campaign week, or testing whether a new format works before you commit.',
     features: [
-      'One 9:16 edit, hook included',
+      'One edit in any ratio or format, hook included',
       'Three hook options to choose from',
       'Captions burned in by hand',
       'One revision round',
@@ -686,7 +877,7 @@ const rates = [
       'A set number of edits each month',
       '24-hour turnaround on every cut',
       'Two revision rounds per video',
-      '9:16 and 1:1 exports',
+      'Exports in any ratio or format',
       'A shared folder and project board',
     ],
     cta: 'Book a month',
@@ -763,6 +954,48 @@ function Pricing() {
   )
 }
 
+/* ---------------------------------------------------------------- 8b · faq */
+
+function Faq() {
+  return (
+    <section id="faq" aria-labelledby="faq-heading" className="px-gutter py-section">
+      <div className="mx-auto max-w-[var(--content-width)]">
+        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <Reveal className="max-w-[28rem]">
+            <p className="font-label text-xs uppercase tracking-[0.18em] text-primary">FAQ</p>
+            <h2
+              id="faq-heading"
+              className="mt-4 font-display text-[clamp(2rem,4.4vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.04em]"
+            >
+              Common questions
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Quick answers about sending footage, turnaround, revisions, and how we work together.
+            </p>
+          </Reveal>
+
+          <Reveal variant="fade" delay={100}>
+            <Glass className="p-2 sm:px-7 sm:py-3">
+              <Accordion type="single" collapsible className="w-full">
+                {faqs.map((item, i) => (
+                  <AccordionItem key={item.q} value={`faq-${i}`} className="border-border/70 px-3 sm:px-0">
+                    <AccordionTrigger className="py-5 text-left font-display text-base font-bold tracking-[-0.02em] text-foreground hover:no-underline hover:text-primary sm:text-lg [&>svg]:text-primary">
+                      {item.q}
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground">
+                      {item.a}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </Glass>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 /* ---------------------------------------------------------------- 9 · cta */
 
 function FinalCta() {
@@ -782,7 +1015,7 @@ function FinalCta() {
               <p className="mx-auto mt-5 max-w-[40ch] text-muted-foreground">
                 Send one clip this week. If the cut is not the version you would have posted, you owe nothing.
               </p>
-              <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+              <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <PrimaryCta to="/contact">Start a Project</PrimaryCta>
                 <a
                   href={`mailto:${BRAND.email}`}
@@ -790,6 +1023,18 @@ function FinalCta() {
                 >
                   {BRAND.email}
                 </a>
+                <CopyEmailButton email={BRAND.email} label="Copy email" />
+                {BRAND.whatsapp && (
+                  <a
+                    href={`https://wa.me/${BRAND.whatsapp.replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-[var(--radius-pill)] border border-glass-border bg-card/85 px-5 text-[0.9375rem] font-medium text-foreground transition-colors hover:border-glass-border-bright md:bg-glass-strong md:backdrop-blur-xl"
+                  >
+                    <MessageCircle className="size-4 text-primary" strokeWidth={1.5} aria-hidden="true" />
+                    WhatsApp
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -808,13 +1053,16 @@ export default function Home() {
       <main>
         <Hero />
         <Strip />
+        <WorkedWith />
         <Problem />
         <Solution />
         <WhatWeDo />
         <Benefits />
+        <AboutAshish />
         <Process />
         <Results />
         <Pricing />
+        <Faq />
         <FinalCta />
       </main>
       <SiteFooter />

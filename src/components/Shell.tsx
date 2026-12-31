@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, MessageCircle, X } from 'lucide-react'
 import { Brand } from '@/components/Brand'
+import { CopyEmailButton } from '@/components/CopyEmailButton'
 import { PhotoCredits } from '@/components/PhotoCredits'
 import { BRAND } from '@/data/site'
 import { cn } from '@/lib/utils'
 
 /* The shell: one floating glass pill at the top, one footer. The pill holds the
-   mark, the three routes and the button; on a phone it keeps the mark and the
-   button and drops its links behind a glass hamburger. */
+   mark, the routes and the button; on a phone it keeps the mark and drops its
+   links behind a glass hamburger. */
 
 const links = [
   { label: 'Services', to: '/#services' },
@@ -17,11 +18,16 @@ const links = [
   { label: 'Contact', to: '/contact' },
 ]
 
+function isNavActive(to: string, pathname: string, hash: string) {
+  if (to.startsWith('/#')) return pathname === '/' && hash === to.slice(1)
+  return pathname === to
+}
+
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
-  useEffect(() => setOpen(false), [pathname])
+  useEffect(() => setOpen(false), [pathname, hash])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
@@ -43,25 +49,24 @@ export function SiteHeader() {
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-            {links.map((l) =>
-              l.to.includes('#') ? (
-                <a
-                  key={l.to}
-                  href={l.to}
-                  className="inline-flex min-h-11 items-center rounded-full px-3.5 text-sm text-foreground transition-colors hover:bg-glass-strong hover:text-foreground"
-                >
-                  {l.label}
-                </a>
-              ) : (
+            {links.map((l) => {
+              const active = isNavActive(l.to, pathname, hash)
+              return (
                 <Link
                   key={l.to}
                   to={l.to}
-                  className="inline-flex min-h-11 items-center rounded-full px-3.5 text-sm text-foreground transition-colors hover:bg-glass-strong hover:text-foreground"
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex min-h-11 items-center rounded-full px-3.5 text-sm transition-colors',
+                    active
+                      ? 'bg-glass-strong font-medium text-primary'
+                      : 'text-foreground hover:bg-glass-strong hover:text-foreground',
+                  )}
                 >
                   {l.label}
                 </Link>
-              ),
-            )}
+              )
+            })}
           </nav>
 
           <div className="flex items-center gap-2">
@@ -91,27 +96,25 @@ export function SiteHeader() {
           className="mt-2 overflow-hidden rounded-[var(--radius-panel)] border border-glass-border bg-popover/95 p-2 shadow-lg md:hidden"
         >
           <nav aria-label="Main, mobile" className="flex flex-col bg-transparent">
-            {links.map((l) =>
-              l.to.includes('#') ? (
-                <a
-                  key={l.to}
-                  href={l.to}
-                  onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center rounded-[var(--radius)] px-4 text-base text-foreground transition-colors hover:bg-glass-strong"
-                >
-                  {l.label}
-                </a>
-              ) : (
+            {links.map((l) => {
+              const active = isNavActive(l.to, pathname, hash)
+              return (
                 <Link
                   key={l.to}
                   to={l.to}
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center rounded-[var(--radius)] px-4 text-base text-foreground transition-colors hover:bg-glass-strong"
+                  className={cn(
+                    'flex min-h-12 items-center rounded-[var(--radius)] px-4 text-base transition-colors',
+                    active
+                      ? 'bg-glass-strong font-medium text-primary'
+                      : 'text-foreground hover:bg-glass-strong',
+                  )}
                 >
                   {l.label}
                 </Link>
-              ),
-            )}
+              )
+            })}
             <Link
               to="/contact"
               className="mt-1 flex min-h-12 items-center justify-between rounded-[var(--radius)] bg-primary px-4 text-base font-medium text-primary-foreground"
@@ -148,16 +151,30 @@ export function SiteFooter() {
           <div>
             <Brand />
             <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">{BRAND.tagline}</p>
-            <a
-              href={`mailto:${BRAND.email}`}
-              className="mt-5 flex min-h-11 w-fit items-center text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-primary"
-            >
-              {BRAND.email}
-            </a>
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <a
+                href={`mailto:${BRAND.email}`}
+                className="flex min-h-11 w-fit items-center text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-primary"
+              >
+                {BRAND.email}
+              </a>
+              <CopyEmailButton email={BRAND.email} variant="icon" />
+            </div>
+            {BRAND.whatsapp && (
+              <a
+                href={`https://wa.me/${BRAND.whatsapp.replace(/\D/g, '')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-flex min-h-11 w-fit items-center gap-2 text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-primary"
+              >
+                <MessageCircle className="size-4 text-primary" strokeWidth={1.5} aria-hidden="true" />
+                Chat on WhatsApp
+              </a>
+            )}
             {BRAND.landline && (
               <a
-                href={`tel:${BRAND.landline}`}
-                className="inline-flex min-h-11 w-fit items-center text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-primary"
+                href={`tel:${BRAND.landlineHref}`}
+                className="block min-h-11 w-fit content-center text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-primary"
               >
                 {BRAND.landline}
               </a>
@@ -166,24 +183,16 @@ export function SiteFooter() {
           <nav aria-label="Footer">
             <h2 className="font-label text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground">Site</h2>
             <ul className="mt-3 flex flex-col">
-              {footerNav.map((l) => {
-                /* The reel entries are in-page anchors; everything else is a route
-                   and goes through the router so the app does not reload. */
-                const cls = 'inline-flex min-h-11 items-center text-sm text-foreground transition-colors hover:text-primary'
-                return (
-                  <li key={l.to}>
-                    {l.to.includes('#') ? (
-                      <a href={l.to} className={cls}>
-                        {l.label}
-                      </a>
-                    ) : (
-                      <Link to={l.to} className={cls}>
-                        {l.label}
-                      </Link>
-                    )}
-                  </li>
-                )
-              })}
+              {footerNav.map((l) => (
+                <li key={l.to}>
+                  <Link
+                    to={l.to}
+                    className="inline-flex min-h-11 items-center text-sm text-foreground transition-colors hover:text-primary"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
           <div>
@@ -206,7 +215,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="mt-10 flex flex-col gap-2 border-t border-border/60 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {BRAND.name}. All rights reserved.</p>
+          <p>© 2026–{Math.max(2027, new Date().getFullYear())} {BRAND.name}. All rights reserved.</p>
           <PhotoCredits />
         </div>
       </div>

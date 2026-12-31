@@ -15,10 +15,13 @@ export function CarouselLightbox({ clip, onClose }: { clip: Clip; onClose: () =>
   }, [clip.slug])
 
   useEffect(() => {
-    const originalOverflow = document.body.style.overflow
+    const originalBodyOverflow = document.body.style.overflow
+    const originalHtmlOverflow = document.documentElement.style.overflow
     document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
     return () => {
-      document.body.style.overflow = originalOverflow
+      document.body.style.overflow = originalBodyOverflow
+      document.documentElement.style.overflow = originalHtmlOverflow
     }
   }, [])
 
@@ -39,27 +42,44 @@ export function CarouselLightbox({ clip, onClose }: { clip: Clip; onClose: () =>
       role="dialog"
       aria-modal="true"
       aria-label={clip.title}
-      className="fixed inset-0 z-[90] grid place-items-center bg-background/95 p-3 sm:p-4 md:bg-background/85 md:backdrop-blur-xl"
+      className="fixed inset-0 z-[90] overflow-y-auto overscroll-contain bg-background/95 md:bg-background/85 md:backdrop-blur-xl"
       onClick={onClose}
     >
+      <div className="flex min-h-full w-full items-center justify-center p-3 sm:p-4">
       <div
         className={cn(
-          'relative flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-[22px] border border-glass-border-bright bg-card shadow-raised sm:max-h-[calc(100dvh-2rem)]',
+          'relative flex w-full flex-col rounded-[22px] border border-glass-border-bright bg-card shadow-raised',
           clipIsWide(clip)
-            ? 'max-w-[min(44rem,94vw)]'
+            ? 'player-modal-wide'
             : clipIsSquare(clip)
-              ? 'max-w-[min(32rem,92vw,calc(100dvh-11rem))]'
-              : 'max-w-[min(24rem,90vw,calc((100dvh-11rem)*9/16))]',
+              ? 'player-modal-square'
+              : 'player-modal-vertical',
         )}
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="flex shrink-0 items-center justify-between gap-3 rounded-t-[21px] border-b border-glass-border bg-card px-3.5 py-2.5 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+            <span className="truncate font-label uppercase tracking-[0.14em] text-primary">{clip.creator}</span>
+            <span aria-hidden="true">·</span>
+            <span className="shrink-0">{clip.format}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-glass-border bg-glass-strong text-foreground transition-colors hover:border-glass-border-bright hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            <span className="sr-only">Close</span>
+          </button>
+        </div>
+
         <ClipPlayer
           clip={clip}
           iframeRef={iframeRef}
           onPlayerStateChange={setPlayerState}
         />
 
-        <div className="border-t border-glass-border bg-card p-3.5 sm:p-4">
+        <div className="shrink-0 rounded-b-[21px] border-t border-glass-border bg-card p-3.5 sm:p-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-display text-base font-bold tracking-[-0.03em] text-foreground sm:text-lg">{clip.title}</p>
@@ -111,15 +131,7 @@ export function CarouselLightbox({ clip, onClose }: { clip: Clip; onClose: () =>
             </p>
           )}
         </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full border border-glass-border-bright bg-card/90 text-foreground transition-colors hover:bg-foreground hover:text-background md:bg-glass-strong md:backdrop-blur-md"
-        >
-          <X className="size-5" strokeWidth={1.5} aria-hidden="true" />
-          <span className="sr-only">Close</span>
-        </button>
+      </div>
       </div>
     </div>,
     document.body,

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Check, Clock, Loader2, Mail, Phone, Send } from 'lucide-react'
+import { Check, Clock, Loader2, Mail, MessageCircle, Phone, Send } from 'lucide-react'
+import { CopyEmailButton } from '@/components/CopyEmailButton'
 import { Reveal } from '@/components/Reveal'
 import { SiteFooter, SiteHeader } from '@/components/Shell'
 import { Input } from '@/components/ui/input'
@@ -42,6 +43,7 @@ export default function Contact() {
     volume: defaultVolume,
     message: starterMessage,
   })
+  const [botcheck, setBotcheck] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
   const [sending, setSending] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -94,7 +96,7 @@ export default function Contact() {
           videos_per_month: volumeLabel,
           enquiry_type: inquiryLabel,
           message: form.message.trim(),
-          botcheck: false,
+          botcheck,
         }),
       })
       const raw = await res.text()
@@ -151,18 +153,35 @@ export default function Contact() {
             <dl className="mt-10 flex flex-col gap-5 border-t border-border/70 pt-8 text-sm">
               <div>
                 <dt className="font-label text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground">Email</dt>
-                <dd className="mt-1.5">
+                <dd className="mt-1.5 flex flex-wrap items-center gap-2">
                   <a href={`mailto:${BRAND.email}`} className="inline-flex min-h-11 items-center gap-2 text-foreground underline decoration-border underline-offset-4 hover:decoration-primary">
                     <Mail className="size-4 text-primary" strokeWidth={1.5} aria-hidden="true" />
                     {BRAND.email}
                   </a>
+                  <CopyEmailButton email={BRAND.email} variant="icon" />
                 </dd>
               </div>
+              {BRAND.whatsapp && (
+                <div>
+                  <dt className="font-label text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground">WhatsApp</dt>
+                  <dd className="mt-1.5">
+                    <a
+                      href={`https://wa.me/${BRAND.whatsapp.replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center gap-2 text-foreground underline decoration-border underline-offset-4 hover:decoration-primary"
+                    >
+                      <MessageCircle className="size-4 text-primary" strokeWidth={1.5} aria-hidden="true" />
+                      Chat on WhatsApp
+                    </a>
+                  </dd>
+                </div>
+              )}
               {BRAND.landline && (
                 <div>
                   <dt className="font-label text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground">Landline</dt>
                   <dd className="mt-1.5">
-                    <a href={`tel:${BRAND.landline}`} className="inline-flex min-h-11 items-center gap-2 text-foreground underline decoration-border underline-offset-4 hover:decoration-primary">
+                    <a href={`tel:${BRAND.landlineHref}`} className="inline-flex min-h-11 items-center gap-2 text-foreground underline decoration-border underline-offset-4 hover:decoration-primary">
                       <Phone className="size-4 text-primary" strokeWidth={1.5} aria-hidden="true" />
                       {BRAND.landline}
                     </a>
@@ -215,6 +234,17 @@ export default function Contact() {
               </div>
             ) : (
               <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+                {/* Hidden honeypot field for spam bots */}
+                <input
+                  type="checkbox"
+                  name="botcheck"
+                  checked={botcheck}
+                  onChange={(e) => setBotcheck(e.target.checked)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="pointer-events-none fixed -left-[9999px] size-px opacity-0"
+                />
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div className="flex flex-col gap-2">
                     <Label htmlFor="name">Name</Label>

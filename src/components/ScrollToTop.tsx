@@ -11,11 +11,17 @@ export function ScrollToTop() {
 
   useEffect(() => {
     if (hash) {
-      const target = document.getElementById(hash.slice(1))
-      if (target) {
-        target.scrollIntoView({ block: 'start' })
-        return
+      const id = hash.slice(1)
+      let raf = 0
+      const scrollToHash = () => {
+        const target = document.getElementById(id)
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
       }
+      // Defer one frame so navigating from another route mounts the target section first.
+      raf = requestAnimationFrame(scrollToHash)
+      return () => cancelAnimationFrame(raf)
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
   }, [pathname, hash])

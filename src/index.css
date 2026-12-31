@@ -60,3 +60,33 @@
     }
   }
 }
+
+@layer components {
+  /* Modal card sizing with vh fallbacks before dvh for older mobile browsers/WebViews. */
+  .player-modal-wide {
+    max-width: min(44rem, 94vw);
+  }
+  .player-modal-wide-work {
+    max-width: min(46rem, 94vw);
+  }
+  .player-modal-square {
+    max-width: min(32rem, 92vw, max(220px, calc(100vh - 11rem)));
+  }
+  .player-modal-vertical {
+    max-width: min(24rem, 90vw, max(220px, calc((100vh - 11rem) * 9 / 16)));
+  }
+  .player-modal-vertical-work {
+    max-width: min(22rem, 88vw, max(220px, calc((100vh - 11rem) * 9 / 16)));
+  }
+  @supports (height: 100dvh) {
+    .player-modal-square {
+      max-width: min(32rem, 92vw, max(220px, calc(100dvh - 11rem)));
+    }
+    .player-modal-vertical {
+      max-width: min(24rem, 90vw, max(220px, calc((100dvh - 11rem) * 9 / 16)));
+    }
+    .player-modal-vertical-work {
+      max-width: min(22rem, 88vw, max(220px, calc((100dvh - 11rem) * 9 / 16)));
+    }
+  }
+}

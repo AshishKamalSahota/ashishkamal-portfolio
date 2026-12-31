@@ -5,6 +5,7 @@ import { SpeedInsights } from '@vercel/speed-insights/react'
 import Home from '@/pages/Home'
 import { Meta } from '@/components/Meta'
 import { ScrollToTop } from '@/components/ScrollToTop'
+import { Toaster } from '@/components/ui/sonner'
 
 // Routes are code-split so the first paint carries only the landing page.
 const Work = lazy(() => import('@/pages/Work'))
@@ -35,7 +36,7 @@ export default function App() {
               <>
                 <Meta
                   title="Work — short-form edits by Ashish Kamal"
-                  description="Browse eight short-form video edits by Ashish Kamal, including creator reels and gaming intros. Preview the cuts and open each video on YouTube."
+                  description="Browse nine video edits by Ashish Kamal, including behind-the-scenes films, creator reels, and gaming intros. Preview the cuts and open each video on YouTube."
                 />
                 <Work />
               </>
@@ -64,6 +65,7 @@ export default function App() {
           />
         </Routes>
       </Suspense>
+      <Toaster position="bottom-center" theme="dark" />
       <Analytics />
       <SpeedInsights />
     </>

@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils'
 const CARD_W = 244
 const CARD_H = 434
 const GAP = CARD_W * 0.9
-// Eight clips total in the reel.
+// Nine clips total in the reel.
 const carouselClips = clips
 const DRAG_THRESHOLD = 6
 const STEP_MS = 6000

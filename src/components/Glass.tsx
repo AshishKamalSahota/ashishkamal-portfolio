@@ -47,7 +47,15 @@ export function GlassFrame({
 }
 
 /** A panel with the site's standard glass: rounded corners, rim, lift. */
-export function Glass({ className, children }: { className?: string; children: React.ReactNode }) {
+export function Glass({
+  className,
+  innerClassName,
+  children,
+}: {
+  className?: string
+  innerClassName?: string
+  children: React.ReactNode
+}) {
   return (
     <div
       className={cn(
@@ -65,7 +73,7 @@ export function Glass({ className, children }: { className?: string; children: R
         <span className="absolute inset-0 rounded-[inherit] bg-[image:var(--glass-highlight)]" />
         <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-glass-border-bright to-transparent" />
       </span>
-      <div className="relative">{children}</div>
+      <div className={cn('relative flex flex-1 flex-col', innerClassName)}>{children}</div>
     </div>
   )
 }

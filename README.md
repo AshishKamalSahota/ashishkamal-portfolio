@@ -1,19 +1,22 @@
 # Ashish Kamal — Portfolio
 
-React 19 + Vite + TypeScript + Tailwind v4 + React Router.
+React 19 + Vite 8 + TypeScript + Tailwind CSS v4 + React Router 8 + Vercel Analytics.
 
 ```sh
-pnpm install
-pnpm dev     # http://localhost:5173
-pnpm build   # typecheck, then dist/
+npm install
+npm run dev          # http://localhost:5173
+npm run build        # typecheck (tsc --noEmit), then dist/
+npm run preview      # preview production build locally
+npm run check:bundle # verify fonts link and bundled stylesheet
 ```
 
-Everything under `src/` and `public/` is yours to edit. The build
-configuration, the lockfile and `src/main.tsx` are locked so the site keeps
-building and publishing.
+## Key files
 
-There is no template here: no header, footer or navigation, no section blocks,
-and no page beyond a placeholder home and a 404. `src/components/ui` holds
-unstyled shadcn primitives; every page and every section is composed for this
-site alone.
-test
+- `src/data/site.ts` — single source of truth for `BRAND`, the 9 `clips` (YouTube embeds + poster stills), `services`, `editingTools`, `testimonials`, and `faqs`.
+- `src/pages/Home.tsx` — hero carousel, worked-with section (wordmarks + experience cards + optional testimonials), problem/solution, services, benefits, about, process, retention curves, pricing, FAQ accordion, and final CTA.
+- `src/pages/Work.tsx` — 9-clip grid with category/format filters and in-page YouTube/video player modal.
+- `src/pages/Contact.tsx` — project enquiry form submitting via Web3Forms (with honeypot spam check and `mailto:` fallback) plus one-click copy email.
+- `src/components/ClipPlayer.tsx` — responsive padding-ratio embed wrapper hardened for mobile browsers and WebViews.
+- `src/theme.css` — warm dark cutting-room palette, glass surface tokens, typography, and spacing scale.
+- `public/images/` — clip thumbnails (never re-compressed).
+- `public/og-image.png` & `public/sitemap.xml` — social preview banner and sitemap for `https://ashishkamal.live`.
